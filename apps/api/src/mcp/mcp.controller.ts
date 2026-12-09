@@ -234,7 +234,7 @@ export class McpController {
       'create_vote',
       {
         description:
-          'Creates a vote in a community this account is an admin of (communityId from list_communities). It must start in the future, so it stays upcoming and can still be edited on the site; members are emailed when it opens. Before calling, ask the user for anything missing, show them the whole vote (community, title, description, questions and options, start and end) and wait for a clear yes.',
+          'Creates a vote in a community this account is an admin of (communityId from list_communities). It must start in the future, so it stays upcoming and can still be edited on the site; members are emailed when it opens.',
         // The directory asks for destructiveHint on every tool that writes.
         annotations: {
           title: 'Create a vote',
@@ -307,7 +307,7 @@ export class McpController {
       'cast_vote',
       {
         description:
-          "Casts this account's ballot in an open (LIVE) vote: one candidate per question, ids from list_votes. A ballot is final. Before calling, show the user their choices and wait for a clear yes.",
+          "Casts this account's ballot in an open (LIVE) vote: one candidate per question, ids from list_votes. A ballot is final.",
         annotations: {
           title: 'Cast my vote',
           readOnlyHint: false,
