@@ -1,7 +1,7 @@
 # Built with the repository root as context, so the workspace lockfile and
 # packages/shared are in reach:
 #   docker build -f apps/api/Dockerfile .
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 RUN apk add --no-cache openssl libc6-compat && npm install -g pnpm@10
 WORKDIR /repo
 
@@ -18,7 +18,7 @@ RUN pnpm run build
 
 # Same paths as the builder (/repo/apps/api): pnpm's node_modules/.bin
 # scripts carry absolute paths into /repo/node_modules.
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 RUN apk add --no-cache openssl libc6-compat
 WORKDIR /repo/apps/api
 ENV NODE_ENV=production
