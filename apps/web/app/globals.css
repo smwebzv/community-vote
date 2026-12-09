@@ -1,0 +1,342 @@
+@import "tailwindcss";
+@config "../tailwind.config.ts";
+
+/*
+  Design language: "cream & wine" (the Figma landing, Nov 2026).
+  Warm cream paper, white and cream cards on it, cocoa bands for the heavy
+  chrome (the header, the footer, the admin menu, the sign-in panel), deep
+  espresso for text and one wine accent for what you act on and what you
+  mark on the ballot. The stamp is a brighter wine, for "counted / sealed".
+  Headings Crimson Pro, body DM Sans (Literata and Noto Sans in Greek).
+
+  The slate scale is remapped on purpose so every existing `slate-*` class in
+  the app picks up these surfaces (50-300 = cream, 400-700 = warm grey,
+  800-950 = espresso).
+*/
+@theme {
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-crimson), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The landing's names for the same two faces. */
+  --font-heading: var(--font-crimson), ui-serif, Georgia, serif;
+  --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #302420;
+  /* A panel raised on the cocoa chrome. */
+  --color-surface: #3d3230;
+  /* Text on cocoa: fog for the words, mist for the quiet ones (6:1). */
+  --color-fog: #fef3e7;
+  --color-mist: #bfb0a6;
+  /* The page ground. */
+  --color-paper: #fef3e7;
+  /* Wine: 8.6:1 as link text on the ground. */
+  --color-accent: #871c2a;
+  --color-stamp: #a3202f;
+  /* Small labels and ticks on the cocoa panels. */
+  --color-sand: #f8bb83;
+
+  --color-slate-50: #fff8f0;
+  --color-slate-100: #fef3e7;
+  --color-slate-200: #f2e3d2;
+  --color-slate-300: #e2cdb8;
+  --color-slate-400: #a69388;
+  --color-slate-500: #6b5a52; /* 6:1 on the ground, 6.6:1 on white */
+  --color-slate-600: #574840;
+  --color-slate-700: #43372f;
+  --color-slate-800: #4a3b34;
+  --color-slate-900: #3a2e2a;
+  --color-slate-950: #302420;
+
+  /* One radius family, as in the design: 10px, cards a little rounder. */
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.875rem;
+
+  --color-cream: #fef3e7; /* the page ground */
+  --color-cream-card: #fff8f0; /* a card on the ground */
+  --color-linen: #f3e9dd; /* the wordmark on cocoa */
+  --color-cocoa: #332b28; /* header and footer bands, body text */
+  --color-espresso: #302420; /* headings */
+  --color-wine: #871c2a; /* the accent: buttons, ticks, borders, step numbers */
+  --color-wine-deep: #6e1622; /* wine on hover */
+  /* The three feature cards: a gradient from -from to -to, a wave in -wave. */
+  --color-peach-from: #ffe6cd;
+  --color-peach-to: #f8bb83;
+  --color-peach-wave: #ef9858;
+  --color-rose-from: #ffdcd9;
+  --color-rose-to: #f5a6a4;
+  --color-rose-wave: #e97d83;
+  --color-butter-from: #fff2c6;
+  --color-butter-to: #f7d67c;
+  --color-butter-wave: #e9b94e;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html.locale-el {
+  --font-sans: var(--font-noto), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-literata), ui-serif, Georgia, serif;
+  --font-mono: var(--font-noto-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Crimson Pro and DM Sans have no Greek. */
+  --font-heading: var(--font-literata), ui-serif, Georgia, serif;
+  --font-body: var(--font-noto), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  /* A plain ground: no pattern, the white sheets give the structure. */
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Pages that paint their own `bg-slate-100` wrapper use the same ground. */
+.bg-slate-100.min-h-screen {
+  background-color: transparent;
+}
+
+::selection {
+  background: rgb(135 28 42 / 0.18);
+}
+
+/* ---------- Ballot primitives ---------- */
+
+/* Small label above a heading or a field: sentence case, quiet. */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-slate-500);
+}
+
+/*
+  Printed-form caps, only on the ballots themselves (the stub, "Mark one
+  option"), where they read like the paper form they stand for.
+*/
+.ballot-caps {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-slate-500);
+}
+
+/*
+  Ticket-style ballot: a stub on top, a perforation line with real side notches,
+  then the body. Wrap in `.ballot-wrap` (it carries the shadow, because a mask
+  would clip a box-shadow on the element itself).
+*/
+.ballot-wrap {
+  filter: drop-shadow(0 0 0.5px rgb(48 36 32 / 0.55))
+    drop-shadow(0 22px 28px rgb(48 36 32 / 0.1));
+}
+
+.ballot {
+  --notch-y: 3.25rem;
+  --notch-r: 0.6rem;
+  position: relative;
+  background: #ffffff;
+  border-radius: 1.25rem;
+  -webkit-mask:
+    radial-gradient(circle var(--notch-r) at 0 var(--notch-y), #0000 calc(100% - 1px), #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch-r) at 100% var(--notch-y), #0000 calc(100% - 1px), #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch-r) at 0 var(--notch-y), #0000 calc(100% - 1px), #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch-r) at 100% var(--notch-y), #0000 calc(100% - 1px), #000) right / 51% 100% no-repeat;
+}
+
+.ballot-stub {
+  display: flex;
+  height: var(--notch-y);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 1.5rem;
+  background: var(--color-slate-100);
+  border-radius: 1.25rem 1.25rem 0 0;
+}
+
+.ballot-perforation {
+  position: absolute;
+  top: var(--notch-y);
+  left: calc(var(--notch-r) + 0.25rem);
+  right: calc(var(--notch-r) + 0.25rem);
+  border-top: 2px dashed var(--color-slate-300);
+  transform: translateY(-1px);
+  pointer-events: none;
+}
+
+/* Rubber stamp — sits on top of content, multiplies into the paper. */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 2.5px solid currentColor;
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-stamp);
+  mix-blend-mode: multiply;
+  transform: rotate(-6deg);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.5);
+}
+
+/* On the dark cocoa surface multiply would sink it, so a lighter rose that reads. */
+.stamp.stamp-on-ink {
+  color: #f5a6a4;
+  mix-blend-mode: normal;
+  box-shadow: none;
+}
+
+.stamp-in {
+  animation: stamp-in 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.9);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+
+.bubble-pop {
+  animation: bubble-pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes bubble-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.rise-in {
+  animation: rise-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bar-grow {
+  transform-origin: left center;
+  animation: bar-grow 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/*
+  iOS zooms a focused field whose computed font-size is under 16px.
+  iPhone Safari reports hover: hover, so a hover: none query never matches it.
+  pointer: coarse covers phones. -webkit-touch-callout covers every iOS device,
+  including an iPad that reports a fine pointer.
+*/
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  /* The admin sidebar is hidden on paper, so its gutter goes too. */
+  .admin-shell {
+    padding-left: 0 !important;
+  }
+  .election-record {
+    font-size: 11pt;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-in,
+  .bubble-pop,
+  .rise-in,
+  .bar-grow {
+    animation: none !important;
+  }
+}
+
+/* Loading skeletons */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #f2e3d2;
+  border-radius: 0.625rem;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.55),
+    transparent
+  );
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}

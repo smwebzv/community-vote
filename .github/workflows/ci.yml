@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # The shared types: checked on their own, and by both apps below.
+  shared:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @community-vote/shared
+      - run: pnpm --filter @community-vote/shared typecheck
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @community-vote/web...
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm run lint
+      - run: pnpm test
+      - run: pnpm run build
+      - run: pnpm audit --prod --audit-level=high
+        continue-on-error: true
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: u
+          POSTGRES_PASSWORD: p
+          POSTGRES_DB: votetest
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U u"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://u:p@localhost:5432/votetest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @community-vote/api...
+      - run: pnpm exec prisma generate
+      - name: Migrations apply cleanly and match schema.prisma
+        run: |
+          pnpm exec prisma migrate deploy
+          pnpm exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      - run: pnpm run build
+      - run: pnpm test
+      - name: Integration tests (real Postgres)
+        run: pnpm run test:integration
+        env:
+          TEST_DATABASE_URL: postgresql://u:p@localhost:5432/votetest
+      - run: pnpm audit --prod --audit-level=high
+        continue-on-error: true
+
+  # Real browser + real frontend + real API + real Postgres: the member's path
+  # from the email link to a recorded, anonymous ballot. Both apps are in this
+  # repository now, so no second checkout (and no token for it) is needed.
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: u
+          POSTGRES_PASSWORD: p
+          POSTGRES_DB: votetest
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U u"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://u:p@localhost:5432/votetest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Backend
+        working-directory: apps/api
+        run: |
+          pnpm exec prisma generate
+          pnpm exec prisma migrate deploy
+          pnpm run build
+          nohup env SUPABASE_URL=https://example.supabase.co SUPABASE_ANON_KEY=a SUPABASE_SERVICE_ROLE_KEY=s \
+            PORT=3061 CORS_ORIGIN=http://localhost:3100 node dist/src/main.js > api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:3061/health && break; sleep 1; done
+      - name: Frontend
+        working-directory: apps/web
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:3061
+          NEXT_PUBLIC_APP_URL: http://localhost:3100
+          E2E_DATABASE_URL: postgresql://u:p@localhost:5432/votetest
+          E2E_PORT: '3100'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm run build
+          pnpm run test:e2e

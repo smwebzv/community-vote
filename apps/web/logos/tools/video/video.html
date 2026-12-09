@@ -1,0 +1,365 @@
+<!doctype html>
+<!--
+  The ad video, as one page that draws any moment of it: render(t) puts every
+  element where it is at t seconds, so the recorder (../video.mjs) can take
+  each frame exactly. ?f=landscape|square|portrait&lang=en|el.
+  Colours, fonts and pictures are the site's (app/globals.css, public/landing).
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "CV Sans"; src: url(../../../lib/og-fonts/dm-sans-latin-400-normal.woff); font-weight: 400; }
+  @font-face { font-family: "CV Sans"; src: url(../../../lib/og-fonts/dm-sans-latin-600-normal.woff); font-weight: 600; }
+  @font-face { font-family: "CV Head"; src: url(../../../lib/og-fonts/crimson-pro-latin-600-normal.woff); font-weight: 600; }
+  @font-face { font-family: "CV Mono"; src: url(../../../lib/og-fonts/ibm-plex-mono-latin-500-normal.woff); font-weight: 500; }
+  /* Greek: the site's Greek faces, Latin and Greek files under one name. */
+  @font-face { font-family: "CV Sans EL"; src: url(../../../lib/og-fonts/noto-sans-latin-400-normal.woff); font-weight: 400; unicode-range: U+0000-02FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "CV Sans EL"; src: url(../../../lib/og-fonts/noto-sans-greek-400-normal.woff); font-weight: 400; unicode-range: U+0370-03FF, U+1F00-1FFF; }
+  @font-face { font-family: "CV Sans EL"; src: url(../../../lib/og-fonts/noto-sans-latin-600-normal.woff); font-weight: 600; unicode-range: U+0000-02FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "CV Sans EL"; src: url(../../../lib/og-fonts/noto-sans-greek-600-normal.woff); font-weight: 600; unicode-range: U+0370-03FF, U+1F00-1FFF; }
+  @font-face { font-family: "CV Head EL"; src: url(../../../lib/og-fonts/literata-latin-500-normal.woff); font-weight: 600; unicode-range: U+0000-02FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "CV Head EL"; src: url(../../../lib/og-fonts/literata-greek-500-normal.woff); font-weight: 600; unicode-range: U+0370-03FF, U+1F00-1FFF; }
+  @font-face { font-family: "CV Mono EL"; src: url(../../../lib/og-fonts/noto-sans-mono-latin-500-normal.woff); font-weight: 500; unicode-range: U+0000-02FF, U+2000-206F; }
+  @font-face { font-family: "CV Mono EL"; src: url(../../../lib/og-fonts/noto-sans-mono-greek-500-normal.woff); font-weight: 500; unicode-range: U+0370-03FF, U+1F00-1FFF; }
+
+  :root {
+    --cream: #fef3e7; --card: #fff8f0; --espresso: #302420; --cocoa: #332b28;
+    --wine: #871c2a; --muted: #6b5a52; --line: #f2e3d2; --rule: #e2cdb8; --peach: #f8bb83;
+    --sans: "CV Sans", system-ui, sans-serif; --head: "CV Head", Georgia, serif; --mono: "CV Mono", monospace;
+  }
+  .el { --sans: "CV Sans EL", system-ui, sans-serif; --head: "CV Head EL", Georgia, serif; --mono: "CV Mono EL", monospace; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--cream); overflow: hidden; }
+  body { font-family: var(--sans); color: var(--espresso); -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; overflow: hidden; background: var(--cream); width: var(--w); height: var(--h); }
+
+  /* Formats: the canvas size and a type scale. */
+  .landscape { --w: 1920px; --h: 1080px; --pad: 112px; --h1: 94px; --h2: 84px; --sub: 34px; --bs: 1.18; }
+  .square    { --w: 1080px; --h: 1080px; --pad: 72px;  --h1: 76px;  --h2: 62px; --sub: 28px; --bs: 1.02; }
+  .portrait  { --w: 1080px; --h: 1920px; --pad: 84px;  --h1: 96px;  --h2: 80px; --sub: 34px; --bs: 1.42; }
+  .el.landscape { --h1: 88px; --h2: 72px; }
+  .el.square { --h1: 64px; --h2: 54px; }
+  .el.portrait { --h1: 82px; --h2: 68px; }
+
+  .lockup { position: absolute; left: var(--pad); top: calc(var(--pad) * 0.7); height: 60px; }
+  .square .lockup { height: 50px; }
+
+  .scene { position: absolute; inset: 0; display: flex; padding: var(--pad); padding-top: calc(var(--pad) + 90px); gap: 72px; align-items: center; opacity: 0; }
+  .square .scene, .portrait .scene { flex-direction: column; justify-content: center; gap: 48px; }
+  .portrait .scene { gap: 80px; padding-top: calc(var(--pad) + 140px); }
+  .caption { flex: 1 1 0; min-width: 0; }
+  .square .caption, .portrait .caption { flex: 0 0 auto; width: 100%; }
+  .visual { flex: 0 0 auto; display: flex; justify-content: center; }
+
+  h1, h2 { font-family: var(--head); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  h1 { font-size: var(--h1); line-height: 1.06; }
+  h2 { font-size: var(--h2); line-height: 1.08; }
+  .sub { margin-top: 28px; font-size: var(--sub); line-height: 1.35; color: var(--cocoa); max-width: 22em; }
+  .line { display: block; }
+
+  /* Scene 1: the neighbours. */
+  .art { display: block; width: 720px; height: auto; }
+  .square .art { width: 600px; }
+  .portrait .art { width: 900px; }
+
+  /* Scene 2: the ballot ticket, as on the site. */
+  .ballot-box { width: 560px; zoom: var(--bs); }
+  .landscape .ballot-box { margin: 0 60px; }
+  .ballot { position: relative; background: #fff; border-radius: 20px; box-shadow: 0 0 0 1px rgb(48 36 32 / .12), 0 30px 60px -30px rgb(48 36 32 / .35); overflow: hidden; }
+  .stub { display: flex; justify-content: space-between; align-items: center; height: 52px; padding: 0 24px; background: var(--card); border-bottom: 2px dashed var(--rule); }
+  .caps { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .caps.dark { color: var(--cocoa); }
+  .bbody { padding: 22px 24px 24px; }
+  .q { margin-top: 10px; font-family: var(--head); font-weight: 600; font-size: 27px; line-height: 1.15; }
+  .mark { margin-top: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--espresso); }
+  .opt { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .opt.on { border-color: var(--wine); background: #faf0ee; box-shadow: 0 0 0 3px rgb(135 28 42 / .12); }
+  .bubble { position: relative; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #a69388; background: #fff; }
+  .bubble .fill { position: absolute; inset: -2px; border-radius: 50%; background: var(--wine); display: flex; align-items: center; justify-content: center; transform: scale(0); }
+  .bubble svg { width: 16px; height: 16px; }
+  .olabel { font-weight: 600; font-size: 16px; }
+  .ocap { font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .cast { margin-top: 14px; height: 48px; border-radius: 10px; background: var(--wine); color: var(--cream); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; }
+  .stamp { position: absolute; right: 24px; bottom: 86px; display: inline-flex; align-items: center; gap: 8px; border: 3px solid #a3202f; border-radius: 8px; padding: 6px 12px; font-family: var(--mono); font-weight: 500; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #a3202f; background: rgb(255 255 255 / .82); opacity: 0; }
+
+  /* Scene 3: the result, sealed, then open. */
+  .result { width: 640px; zoom: var(--bs); background: #fff; border-radius: 16px; padding: 28px 30px 30px; box-shadow: 0 0 0 1px rgb(48 36 32 / .1), 0 30px 60px -30px rgb(48 36 32 / .35); position: relative; overflow: hidden; }
+  .landscape .result { margin: 0 40px; }
+  .rq { margin-top: 8px; font-family: var(--head); font-weight: 600; font-size: 24px; line-height: 1.2; }
+  .row { margin-top: 20px; }
+  .rtop { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; font-weight: 600; }
+  .pct { font-family: var(--head); font-size: 24px; font-variant-numeric: tabular-nums; }
+  .track { margin-top: 8px; height: 12px; border-radius: 6px; background: #f6ebdf; overflow: hidden; }
+  .bar { height: 100%; width: 0; border-radius: 6px; background: #e2cdb8; }
+  .bar.win { background: var(--wine); }
+  .carried { display: inline-block; margin-left: 10px; padding: 1px 10px; border-radius: 8px; background: var(--wine); color: #fff; font-size: 13px; font-weight: 600; vertical-align: 2px; opacity: 0; }
+  .turnout { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+  .seal { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgb(255 248 240 / .94); }
+  .seal .lock { width: 64px; height: 64px; border-radius: 50%; background: var(--wine); display: flex; align-items: center; justify-content: center; }
+  .seal p { font-family: var(--head); font-weight: 600; font-size: 26px; color: var(--espresso); }
+
+  /* Scene 4: the three guarantees, as the home page's cards. */
+  .s4 { flex-direction: column !important; justify-content: center; gap: 56px !important; }
+  .s4 h2 { text-align: center; }
+  .cards { display: flex; gap: 36px; }
+  .portrait .cards { flex-direction: column; gap: 32px; width: 100%; }
+  .gcard { position: relative; overflow: hidden; width: 460px; height: 470px; border: 3px solid #fff; border-radius: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 44px 28px 0; }
+  .square .gcard { width: 300px; height: 390px; padding-top: 32px; }
+  .portrait .gcard { width: 100%; height: 300px; flex-direction: row; text-align: left; gap: 36px; padding: 0 44px 40px; }
+  .gcard img.icon { width: 200px; height: 176px; object-fit: cover; }
+  .square .gcard img.icon { width: 150px; height: 132px; }
+  .gcard h3 { margin-top: 34px; font-family: var(--head); font-weight: 600; font-size: 36px; line-height: 1.1; position: relative; }
+  .square .gcard h3 { font-size: 28px; margin-top: 24px; }
+  .portrait .gcard h3 { margin-top: 0; font-size: 44px; }
+  .gcard .wave { position: absolute; left: 0; bottom: -16px; width: 100%; height: 96px; }
+  .peach { background: linear-gradient(#ffe6cd, #f8bb83); box-shadow: 0 14px 28px rgb(201 123 64 / .22); }
+  .rose { background: linear-gradient(#ffdcd9, #f5a6a4); box-shadow: 0 14px 28px rgb(185 81 96 / .22); }
+  .butter { background: linear-gradient(#fff2c6, #f7d67c); box-shadow: 0 14px 28px rgb(198 154 53 / .22); }
+
+  /* Scene 5: the end card. */
+  .s5 { flex-direction: column !important; justify-content: center; text-align: center; gap: 0 !important; }
+  .s5 .biglock { height: 110px; }
+  .square .s5 .biglock { height: 84px; }
+  .s5 h2 { margin-top: 56px; max-width: 15em; }
+  .cta { margin-top: 56px; display: inline-flex; align-items: center; justify-content: center; height: 96px; padding: 0 56px; border-radius: 14px; background: var(--wine); color: var(--cream); font-weight: 600; font-size: 36px; }
+  .square .cta { height: 80px; font-size: 30px; margin-top: 44px; }
+  .url { margin-top: 32px; font-size: 32px; color: var(--muted); letter-spacing: .01em; }
+  .square .url { font-size: 28px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img class="lockup" id="lockup" src="../../export/logo-horizontal.svg" alt="">
+
+  <section class="scene" id="s1">
+    <div class="caption">
+      <h1 id="s1t"></h1>
+      <p class="sub" id="s1s"></p>
+    </div>
+    <div class="visual"><img class="art" id="art" src="../../../public/landing/hero-community.webp" alt=""></div>
+  </section>
+
+  <section class="scene" id="s2">
+    <div class="caption">
+      <h2 id="s2t"></h2>
+      <p class="sub" id="s2s"></p>
+    </div>
+    <div class="visual">
+      <div class="ballot-box" id="ballotBox">
+        <div class="ballot">
+          <div class="stub"><span class="caps dark" id="bOfficial"></span><span class="caps" id="bNo"></span></div>
+          <div class="bbody">
+            <div class="caps" id="bMeta"></div>
+            <div class="q" id="bQ"></div>
+            <div class="caps mark" id="bMark"></div>
+            <div id="opts"></div>
+            <div class="cast" id="cast"></div>
+          </div>
+          <div class="stamp" id="stamp"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s3">
+    <div class="caption">
+      <h2 id="s3t"></h2>
+      <p class="sub" id="s3s"></p>
+    </div>
+    <div class="visual">
+      <div class="result" id="result">
+        <div class="caps" id="rHead"></div>
+        <div class="rq" id="rQ"></div>
+        <div id="rows"></div>
+        <div class="turnout" id="turnout"></div>
+        <div class="seal" id="seal">
+          <div class="lock"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fef3e7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+          <p id="sealNote"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene s4" id="s4">
+    <h2 id="s4t"></h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="scene s5" id="s5">
+    <img class="biglock" src="../../export/logo-horizontal.svg" alt="">
+    <h2 id="s5t"></h2>
+    <div class="cta" id="cta"></div>
+    <div class="url">communityvote.app</div>
+  </section>
+</div>
+
+<script>
+const COPY = {
+  en: {
+    s1: ["A Community Begins", "with a Single Voice"],
+    s1Sub: "Private, official votes for buildings, clubs and associations.",
+    s2: "One member, one vote.",
+    s2Sub: "Only approved members vote, and every ballot is secret.",
+    official: "Official ballot", no: "Nº 0417", meta: "Building A Residents · Ends Aug 22",
+    q: "Should we install new cameras at the entrance?", mark: "Mark one option",
+    opts: [["Yes, right away", "Funded from the reserve this month"], ["Yes, but next year", "Put it in the next budget round"], ["No, not needed", "Keep things as they are"]],
+    cast: "Cast ballot", sealed: "Vote sealed",
+    s3: "Results stay sealed until voting closes.",
+    s3Sub: "Then every member sees the same result.",
+    result: "Result · final", sealNote: "Sealed until the deadline", carried: "Carried",
+    turnout: "24 of 28 members voted",
+    s4: "Voting with Integrity",
+    cards: ["One member, one vote", "Fully Secret Ballots", "Transparent Results"],
+    s5: "Your Community’s Next Decision Starts Here",
+    cta: "Start your first vote free",
+  },
+  el: {
+    s1: ["Μια κοινότητα ξεκινά", "με μία φωνή"],
+    s1Sub: "Ιδιωτικές, επίσημες ψηφοφορίες για πολυκατοικίες, συλλόγους και σωματεία.",
+    s2: "Ένα μέλος, μία ψήφος.",
+    s2Sub: "Ψηφίζουν μόνο εγκεκριμένα μέλη, και κάθε ψήφος είναι μυστική.",
+    official: "Επίσημο ψηφοδέλτιο", no: "Nº 0417", meta: "Κάτοικοι Κτιρίου Α · Λήγει 22 Αυγ",
+    q: "Να τοποθετήσουμε νέες κάμερες στην είσοδο;", mark: "Επιλέξτε μία απάντηση",
+    opts: [["Ναι, αμέσως", "Από το αποθεματικό αυτόν τον μήνα"], ["Ναι, αλλά του χρόνου", "Στον επόμενο προϋπολογισμό"], ["Όχι, δεν χρειάζεται", "Ας μείνουν όπως είναι"]],
+    cast: "Καταχώρηση ψήφου", sealed: "Η ψήφος σφραγίστηκε",
+    s3: "Τα αποτελέσματα μένουν σφραγισμένα ως τη λήξη.",
+    s3Sub: "Μετά όλα τα μέλη βλέπουν το ίδιο αποτέλεσμα.",
+    result: "Αποτέλεσμα · τελικό", sealNote: "Σφραγισμένα ως τη λήξη", carried: "Εγκρίθηκε",
+    turnout: "Ψήφισαν 24 από τα 28 μέλη",
+    s4: "Ψηφοφορία με ακεραιότητα",
+    cards: ["Ένα μέλος, μία ψήφος", "Απόλυτα μυστική ψήφος", "Διαφανή αποτελέσματα"],
+    s5: "Η επόμενη απόφαση της κοινότητάς σας ξεκινά εδώ",
+    cta: "Ξεκινήστε δωρεάν",
+  },
+};
+// Votes per option once the result opens: 14, 6, 4 of 24.
+const VOTES = [14, 6, 4];
+const TOTAL = 24;
+const DURATION = 19;
+
+const params = new URLSearchParams(location.search);
+const format = params.get("f") ?? "landscape";
+const lang = params.get("lang") ?? "en";
+const C = COPY[lang];
+document.body.classList.add(format, lang);
+document.documentElement.lang = lang;
+
+const $ = (id) => document.getElementById(id);
+$("s1t").innerHTML = C.s1.map((l) => `<span class="line">${l}</span>`).join(" ");
+$("s1s").textContent = C.s1Sub;
+$("s2t").textContent = C.s2; $("s2s").textContent = C.s2Sub;
+$("bOfficial").textContent = C.official; $("bNo").textContent = C.no; $("bMeta").textContent = C.meta;
+$("bQ").textContent = C.q; $("bMark").textContent = C.mark; $("cast").textContent = C.cast;
+$("stamp").textContent = C.sealed;
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fef3e7" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+$("opts").innerHTML = C.opts.map(([l, c], i) =>
+  `<div class="opt" id="opt${i}"><span class="bubble"><span class="fill" id="fill${i}">${TICK}</span></span><span><div class="olabel">${l}</div><div class="ocap">${c}</div></span></div>`).join("");
+$("s3t").textContent = C.s3; $("s3s").textContent = C.s3Sub;
+$("rHead").textContent = C.result; $("rQ").textContent = C.q; $("sealNote").textContent = C.sealNote;
+$("turnout").textContent = C.turnout;
+$("rows").innerHTML = C.opts.map(([l], i) =>
+  `<div class="row"><div class="rtop"><span>${l}${i === 0 ? `<span class="carried" id="carried">${C.carried}</span>` : ""}</span><span class="pct" id="pct${i}">0%</span></div><div class="track"><div class="bar${i === 0 ? " win" : ""}" id="bar${i}"></div></div></div>`).join("");
+$("s4t").textContent = C.s4;
+const TONES = [["peach", "why-ballot-box", "wave-peach"], ["rose", "why-sealed-envelope", "wave-rose"], ["butter", "why-results", "wave-butter"]];
+$("cards").innerHTML = C.cards.map((title, i) => {
+  const [tone, icon, wave] = TONES[i];
+  return `<div class="gcard ${tone}" id="card${i}"><img class="icon" src="../../../public/landing/${icon}.webp" alt=""><h3>${title}</h3><img class="wave" src="../../../public/landing/${wave}.svg" alt=""></div>`;
+}).join("");
+$("s5t").textContent = C.s5; $("cta").textContent = C.cta;
+
+/* ---- the timeline ---- */
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const inOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const outBack = (x) => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+/** 0..1 between start and start + dur, eased. */
+const p = (t, start, dur, ease = outCubic) => ease(clamp((t - start) / dur));
+/** Fade and rise in at `a`, fade and lift out at `b`. */
+function enter(el, t, a, b, rise = 36) {
+  const i = p(t, a, 0.7), o = p(t, b - 0.45, 0.45, inOutCubic);
+  el.style.opacity = String(Math.min(i, 1 - o));
+  el.style.transform = `translateY(${(1 - i) * rise - o * 24}px)`;
+}
+const show = (el, v) => (el.style.opacity = String(v));
+
+const SCENES = [[0, 3.8], [3.8, 8.4], [8.4, 12.8], [12.8, 15.8], [15.8, DURATION + 1]];
+
+window.render = function render(t) {
+  // The small lockup stays until the end card brings the big one.
+  show($("lockup"), p(t, 0, 0.6) * (1 - p(t, SCENES[4][0] - 0.4, 0.4)));
+
+  SCENES.forEach(([a, b], i) => {
+    const s = $(`s${i + 1}`);
+    s.style.opacity = t >= a - 0.01 && t < b ? "1" : "0";
+  });
+
+  // 1: title line by line, then the line under it, the picture eases in.
+  const [a1, b1] = SCENES[0];
+  [...$("s1t").children].forEach((line, i) => enter(line, t, a1 + 0.15 + i * 0.18, b1));
+  enter($("s1s"), t, a1 + 0.7, b1);
+  const art = $("art"), ia = p(t, a1 + 0.3, 1.1), oa = p(t, b1 - 0.45, 0.45, inOutCubic);
+  art.style.opacity = String(Math.min(ia, 1 - oa));
+  art.style.transform = `scale(${0.92 + 0.08 * ia + 0.03 * p(t, a1, b1 - a1, (x) => x)})`;
+
+  // 2: the ballot comes up, an option is marked, the ballot is cast and stamped.
+  const [a2, b2] = SCENES[1];
+  enter($("s2t"), t, a2 + 0.1, b2);
+  enter($("s2s"), t, a2 + 0.35, b2);
+  const box = $("ballotBox"), ib = p(t, a2 + 0.2, 0.8), ob = p(t, b2 - 0.45, 0.45, inOutCubic);
+  box.style.opacity = String(Math.min(ib, 1 - ob));
+  box.style.transform = `translateY(${(1 - ib) * 60}px)`;
+  const marked = t >= a2 + 1.5;
+  $("opt0").classList.toggle("on", marked);
+  $("fill0").style.transform = `scale(${p(t, a2 + 1.5, 0.35, outBack)})`;
+  const press = p(t, a2 + 2.3, 0.12) * (1 - p(t, a2 + 2.45, 0.15));
+  $("cast").style.transform = `scale(${1 - 0.04 * press})`;
+  $("cast").style.filter = `brightness(${1 - 0.12 * press})`;
+  const st = p(t, a2 + 2.6, 0.42, outBack);
+  $("stamp").style.opacity = String(p(t, a2 + 2.6, 0.12));
+  $("stamp").style.transform = `rotate(${-14 + 8 * st}deg) scale(${1.9 - 0.9 * st})`;
+
+  // 3: the result card is sealed; the seal lifts, the bars grow, numbers count.
+  const [a3, b3] = SCENES[2];
+  enter($("s3t"), t, a3 + 0.1, b3);
+  enter($("s3s"), t, a3 + 1.4, b3);
+  const res = $("result"), ir = p(t, a3 + 0.2, 0.8), or = p(t, b3 - 0.45, 0.45, inOutCubic);
+  res.style.opacity = String(Math.min(ir, 1 - or));
+  res.style.transform = `translateY(${(1 - ir) * 60}px)`;
+  const lift = p(t, a3 + 1.3, 0.5, inOutCubic);
+  $("seal").style.opacity = String(1 - lift);
+  $("seal").style.transform = `scale(${1 + 0.06 * lift})`;
+  VOTES.forEach((v, i) => {
+    const g = p(t, a3 + 1.6 + i * 0.15, 1.1, inOutCubic);
+    const share = Math.round((v / TOTAL) * 100);
+    $(`bar${i}`).style.width = `${share * g}%`;
+    $(`pct${i}`).textContent = `${Math.round(share * g)}%`;
+  });
+  show($("carried"), p(t, a3 + 2.7, 0.3));
+
+  // 4: the three guarantees pop in one after another.
+  const [a4, b4] = SCENES[3];
+  enter($("s4t"), t, a4 + 0.1, b4);
+  [0, 1, 2].forEach((i) => {
+    const c = $(`card${i}`), ic = p(t, a4 + 0.35 + i * 0.22, 0.6, outBack), oc = p(t, b4 - 0.45, 0.45, inOutCubic);
+    c.style.opacity = String(Math.min(p(t, a4 + 0.35 + i * 0.22, 0.3), 1 - oc));
+    c.style.transform = `translateY(${(1 - ic) * 50}px) scale(${0.94 + 0.06 * ic})`;
+  });
+
+  // 5: the end card settles and holds.
+  const [a5] = SCENES[4];
+  const s5 = $("s5").children;
+  [...s5].forEach((el, i) => enter(el, t, a5 + 0.1 + i * 0.18, DURATION + 5, 30));
+  const pulse = p(t, a5 + 1.6, 0.5, inOutCubic) * (1 - p(t, a5 + 2.1, 0.5, inOutCubic));
+  $("cta").style.scale = String(1 + 0.04 * pulse);
+};
+
+window.ready = Promise.all([
+  document.fonts.ready,
+  ...[...document.images].map((img) => img.decode().catch(() => {})),
+]).then(() => document.fonts.load(`600 40px "${lang === "el" ? "CV Head EL" : "CV Head"}"`)).then(() => true);
+window.DURATION = DURATION;
+render(Number(params.get("t") ?? 0));
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Both images build with the repository root as context
+# (apps/web/Dockerfile, apps/api/Dockerfile), so this file serves both.
+.git
+**/node_modules
+**/.DS_Store
+**/*.tsbuildinfo
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+
+apps/web/.next
+apps/web/logos
+apps/web/e2e
+apps/web/test-results
+apps/web/playwright-report
+
+apps/api/dist
+apps/api/generated
+apps/api/test
+apps/api/.pnpm-store

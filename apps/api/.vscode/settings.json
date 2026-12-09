@@ -1,0 +1,5 @@
+{
+    "gitlens.defaultDateStyle": "absolute",
+    "gitlens.blame.dateFormat": "YYYY-MM-DD HH:mm",
+    "gitlens.blame.format": "${author|12?}, ${date}${' via '}${pullRequest}${' • '}${message|40?}"
+  }

@@ -1,0 +1,17 @@
+{
+  "name": "@community-vote/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Types the API and the site share: the API's answers, the bodies the site sends, and the values both use. Types only.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

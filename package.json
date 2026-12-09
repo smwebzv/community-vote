@@ -1,0 +1,14 @@
+{
+  "name": "community-vote",
+  "private": true,
+  "description": "Community Vote: the Next.js site (apps/web), the NestJS API (apps/api) and the types they share (packages/shared).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @community-vote/web --filter @community-vote/api dev",
+    "build": "pnpm --filter @community-vote/api --filter @community-vote/web build",
+    "test": "pnpm --filter @community-vote/api --filter @community-vote/web test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

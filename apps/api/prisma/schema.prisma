@@ -1,0 +1,285 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum VoterStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum VoterRole {
+  VOTER
+  ADMIN
+}
+
+enum ElectionStatus {
+  DRAFT
+  LIVE
+  CLOSED
+}
+
+enum PackagePlans {
+  FREE
+  PRO
+  BUSINESS
+}
+
+model User {
+  id               String             @id // Supabase auth.users.id
+  name             String
+  email            String             @unique
+  /// UI language: en | el (Greek / Cyprus)
+  locale           String             @default("en")
+  /// Set only after the one-time confirm-email check-in was actually sent.
+  confirmReminderSentAt DateTime?
+  createdAt        DateTime           @default(now())
+  /// Proof that this user voted in an election. Never says what they chose.
+  voteReceipts     VoteReceipt[]
+  packagePlan      PackagePlans       @default(FREE)
+  communityMembers CommunityMembers[]
+  voteInvites      VoteInvite[]
+  subscription     Subscription?
+  paddleCustomers  PaddleCustomer[]
+  votePasses       VotePass[]
+}
+
+/// Paddle billing state for a user. User.packagePlan is derived from it.
+model Subscription {
+  id                   String       @id @default(cuid())
+  userId               String       @unique
+  user                 User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paddleCustomerId     String?      @unique
+  paddleSubscriptionId String?      @unique
+  plan                 PackagePlans @default(FREE)
+  /// Billing interval of the current price: month | year
+  interval             String?
+  /// Paddle status: active | trialing | past_due | paused | canceled | none
+  status               String       @default("none")
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean      @default(false)
+  lastEventAt          DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+}
+
+/// Mirror of a Paddle customer, written only from verified webhooks / Paddle API reads.
+/// userId links it to our own user (taken from the customer's custom_data).
+model PaddleCustomer {
+  customerId      String               @id // Paddle ctm_...
+  email           String
+  userId          String?
+  user            User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Paddle's updated_at of the data we stored. Older deliveries never overwrite newer data.
+  paddleUpdatedAt DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  subscriptions   PaddleSubscription[]
+
+  @@index([userId])
+}
+
+/// Mirror of a Paddle subscription (one row per Paddle subscription id).
+model PaddleSubscription {
+  subscriptionId        String         @id // Paddle sub_...
+  customerId            String
+  customer              PaddleCustomer @relation(fields: [customerId], references: [customerId])
+  /// active | trialing | past_due | paused | canceled
+  status                String
+  priceId               String
+  productId             String
+  /// Billing interval of the price: month | year
+  interval              String?
+  currentPeriodEnd      DateTime?
+  /// cancel | pause | resume - a SCHEDULED change, it does not end access by itself.
+  scheduledChangeAction String?
+  scheduledChangeAt     DateTime?
+  paddleUpdatedAt       DateTime?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  @@index([customerId])
+}
+
+model Election {
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  status      ElectionStatus @default(DRAFT)
+  startDate   DateTime?
+  endDate     DateTime?
+  communityId String?
+  community   Community?     @relation(fields: [communityId], references: [id])
+  createdAt   DateTime       @default(now())
+  /// Unguessable public results URL (`/r/{token}`). Set when the vote closes.
+  resultsToken String?       @unique
+  /// When members were emailed the results link. Stops a restart sending twice.
+  resultsNotifiedAt DateTime?
+  /// When voting actually ended: the end date for a scheduled close, the
+  /// moment an admin closed it early. Null for votes closed before this existed.
+  closedAt    DateTime?
+  /// Approved members when voting ended, kept so the record's turnout does not
+  /// change as people join or leave the community later.
+  eligibleAtClose Int?
+  questions   Question[]
+  candidates  Candidate[]
+  votes       Vote[]
+  voteReceipts VoteReceipt[]
+  voteInvites VoteInvite[]
+  /// Set when this vote was paid for once instead of by a plan.
+  votePass    VotePass?
+
+  @@index([communityId])
+}
+
+/// One decision on a ballot. An election can ask several, and a member answers each of them once.
+model Question {
+  id           String      @id @default(cuid())
+  electionId   String
+  election     Election    @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  title        String
+  displayOrder Int         @default(0)
+  candidates   Candidate[]
+  votes        Vote[]
+
+  @@index([electionId])
+}
+
+model Candidate {
+  id           String   @id @default(cuid())
+  electionId   String
+  election     Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  questionId   String
+  question     Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  name         String
+  photoUrl     String?
+  shortBio     String?
+  whyElectMe   String?
+  displayOrder Int      @default(0)
+  votes        Vote[]
+}
+
+/// One anonymous ballot answer. It deliberately has NO link to a user and NO
+/// timestamp: who voted lives in VoteReceipt, what was chosen lives here, and
+/// nothing joins the two. The id is a random UUID (a cuid embeds the creation
+/// time, which would let it be matched to a receipt).
+model Vote {
+  id          String    @id @default(uuid())
+  electionId  String
+  election    Election  @relation(fields: [electionId], references: [id])
+  questionId  String
+  question    Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+
+  @@index([electionId])
+  @@index([candidateId])
+}
+
+/// Records THAT a member voted in an election (one row per member per election),
+/// never WHAT they chose. Powers "has voted", turnout and the one-vote rule.
+model VoteReceipt {
+  id         String   @id @default(cuid())
+  voterId    String
+  voter      User     @relation(fields: [voterId], references: [id])
+  electionId String
+  election   Election @relation(fields: [electionId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@unique([voterId, electionId])
+  @@index([electionId])
+}
+
+model Community {
+  id        String             @id @default(cuid())
+  title     String
+  members   CommunityMembers[]
+  elections Election[]
+  createdAt DateTime           @default(now())
+}
+
+model CommunityMembers {
+  id           String      @id @default(cuid())
+  memberId     String
+  member       User        @relation(fields: [memberId], references: [id])
+  memberRole   VoterRole   @default(VOTER)
+  memberStatus VoterStatus @default(PENDING)
+  createdAt    DateTime    @default(now())
+  community    Community   @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  communityId  String
+
+  /// A user is a member of a community at most once.
+  @@unique([memberId, communityId])
+  @@index([communityId])
+}
+
+/// Who did what in a community's admin area. Append-only: rows are never
+/// updated. It records admin actions, never how anyone voted.
+/// actorId is a plain string (not a relation) so deleting an account keeps
+/// the history of what was done.
+model AuditLog {
+  id          String   @id @default(cuid())
+  communityId String
+  actorId     String
+  /// e.g. election.created, member.approved, election.closed
+  action      String
+  /// What the action was about: an election id, a member id...
+  targetId    String?
+  /// Small, non-secret context (titles, new status). Never ballots.
+  details     Json?
+  createdAt   DateTime @default(now())
+
+  @@index([communityId, createdAt])
+  @@index([actorId])
+}
+
+/// One-time link emailed to a member so they can vote without logging in.
+/// Only the SHA-256 of the token is stored; the token itself exists only in the email.
+model VoteInvite {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  electionId String
+  election   Election  @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  memberId   String
+  member     User      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  /// Set when the vote is cast. The row stays so the link can say "already voted".
+  usedAt     DateTime?
+  /// Set once the halfway reminder has been sent. Stops the hourly job from sending it again.
+  reminderMidAt   DateTime?
+  /// Set once the day-before reminder has been sent.
+  reminderFinalAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([electionId, memberId])
+}
+
+/// One vote paid for once (Paddle one-time price), instead of by a monthly
+/// plan. Bought first, then used up by the next vote its owner saves that their
+/// plan does not cover.
+model VotePass {
+  id                  String    @id @default(cuid())
+  /// Who bought it. Kept null after account deletion so a vote it paid for stays paid.
+  userId              String?
+  user                User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Most voters (approved members) the vote may have.
+  voters              Int
+  /// The payment. Unique, so a repeated webhook can never grant a second pass.
+  paddleTransactionId String    @unique
+  /// The vote it paid for; null while unused.
+  electionId          String?   @unique
+  election            Election? @relation(fields: [electionId], references: [id], onDelete: SetNull)
+  usedAt              DateTime?
+  /// Refunded in full or charged back. Kept (not deleted) so a repeated
+  /// payment webhook cannot grant it again; never counts as unused.
+  revokedAt           DateTime?
+  createdAt           DateTime  @default(now())
+
+  @@index([userId])
+}
