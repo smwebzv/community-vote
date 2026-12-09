@@ -1,7 +1,7 @@
 # Built with the repository root as context, so the workspace lockfile and
 # packages/shared are in reach:
 #   docker build -f apps/web/Dockerfile .
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 RUN npm install -g pnpm@10
 WORKDIR /repo
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
@@ -9,7 +9,7 @@ COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile --filter @community-vote/web...
 
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 RUN npm install -g pnpm@10
 WORKDIR /repo
 COPY --from=deps /repo ./
@@ -32,7 +32,7 @@ RUN pnpm run build
 
 # The standalone output keeps the workspace layout: server.js sits in
 # apps/web/ (it changes into that folder on start), node_modules at the top.
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
