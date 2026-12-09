@@ -38,6 +38,7 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
           <FooterColumn title={L.product}>
             <Link href="/pricing">{t.nav.pricing}</Link>
             <Link href="/compare">{L.compare}</Link>
+            <Link href="/claude">{L.claude}</Link>
             {signedIn ? (
               <Link href="/my-communities">{t.nav.communities}</Link>
             ) : (

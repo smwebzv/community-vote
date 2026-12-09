@@ -21,7 +21,8 @@ The commit history and the server configuration are left out.
 - **Languages:** English and Greek.
 - **Claude connector (MCP):** members can list their votes and vote from Claude,
   and admins can create votes. Sign-in is OAuth 2.1 through Supabase
-  ([details](apps/api/README.md#claude-connector-mcp)).
+  ([how to use it](https://communityvote.app/claude),
+  [how it is built](apps/api/README.md#claude-connector-mcp)).
 
 ## How it is built
 

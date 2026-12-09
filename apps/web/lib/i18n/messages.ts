@@ -117,6 +117,7 @@ export type Messages = {
     sampleRecord: string;
     anonymity: string;
     security: string;
+    claude: string;
     compare: string;
     howBody: string;
     pricingTitle: string;
@@ -370,6 +371,7 @@ const en: Messages = {
     sampleRecord: "See a sample election record",
     anonymity: "How the secret ballot works",
     security: "Security",
+    claude: "Use it in Claude",
     compare: "Compare",
     howBody: "No spreadsheets. No paper ballots. No recount drama.",
     pricingTitle: "One plan for",
@@ -691,6 +693,7 @@ const el: Messages = {
     sampleRecord: "Δείτε ένα δείγμα πρακτικού ψηφοφορίας",
     anonymity: "Πώς δουλεύει η μυστική ψηφοφορία",
     security: "Ασφάλεια",
+    claude: "Χρήση στο Claude",
     compare: "Σύγκριση",
     howBody: "Χωρίς λογιστικά φύλλα. Χωρίς χαρτί. Χωρίς δράμα καταμέτρησης.",
     pricingTitle: "Ένα πλάνο για",

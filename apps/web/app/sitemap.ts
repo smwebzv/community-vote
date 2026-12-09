@@ -33,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
-    ...["compare", "how-anonymity-works", "security", "sample-record"].map((slug) => ({
+    ...["compare", "how-anonymity-works", "security", "claude", "sample-record"].map((slug) => ({
       url: `${SITE_URL}/${slug}`,
       lastModified: CONTENT_UPDATED,
       changeFrequency: "monthly" as const,

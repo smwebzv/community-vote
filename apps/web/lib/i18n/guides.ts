@@ -509,12 +509,131 @@ const securityEl: GuideDoc = {
   ],
 };
 
+const claudeEn: GuideDoc = {
+  metaTitle: "Use Community Vote in Claude",
+  metaDesc:
+    "Connect Community Vote to Claude to check your votes, cast your ballot and create votes by asking. How to connect it, what it can do, and how your ballot stays secret.",
+  eyebrow: "Claude connector",
+  title: "Use Community Vote in Claude",
+  intro:
+    "Connect your Community Vote account to Claude, Anthropic's AI assistant. Then you can check your votes, cast your ballot and set up new votes just by asking.",
+  sections: [
+    {
+      title: "Connect it",
+      lead: "In Claude (claude.ai):",
+      list: [
+        "Open **Customize → Connectors**, click **+ Add**, then **Add custom connector**.",
+        "Paste **https://api.communityvote.app/mcp** and click **Continue**.",
+        "Click **Connect**, sign in with your Community Vote account and click **Allow**.",
+        "In a chat, turn Community Vote on in the tools menu.",
+      ],
+      after: [
+        "On a Team or Enterprise plan, an owner adds the connector for the organization first. In Claude Code, run **claude mcp add --transport http community-vote https://api.communityvote.app/mcp**.",
+      ],
+    },
+    {
+      title: "What you can ask",
+      list: [
+        "“Which votes are open in my communities, and which ones haven't I voted in yet?”",
+        "“Show me the ballot for the roof repair vote and help me cast my vote.”",
+        "“Set up a vote in Main Street 5: should we repaint the stairwell? Yes or no, from next Monday for one week.”",
+      ],
+    },
+    {
+      title: "What Claude can do",
+      list: [
+        "**See your communities:** the ones you are an approved member of, and whether you are an admin there.",
+        "**List votes:** each vote's status (upcoming, open or closed), dates, questions and options, and whether you have voted.",
+        "**Cast your vote:** one option per question in an open vote. A ballot is final, just like on the site.",
+        "**Create a vote (admins):** it must start in the future, so it stays upcoming and you can still change it on the site. Members are emailed when it opens, and your plan's limits apply.",
+        "**Check the account:** which Community Vote account is connected.",
+      ],
+      after: [
+        "Before it casts a ballot or creates a vote, Claude shows you what it will send and asks you to confirm.",
+      ],
+    },
+    {
+      title: "Your ballot stays secret",
+      paragraphs: [
+        "Community Vote records that you voted separately from what you chose, and nothing links the two. Claude can see whether you have voted, never how anyone voted.",
+        "If you vote through Claude, the option you pick is part of your conversation with Claude, which Anthropic's privacy policy covers. On our side it is stored like any other ballot, with no link to you.",
+      ],
+    },
+    {
+      title: "Disconnect or get help",
+      paragraphs: [
+        "Remove Community Vote from Claude's connector settings at any time, and Claude no longer has access. Questions or problems: **support@communityvote.app**.",
+      ],
+    },
+  ],
+};
+
+const claudeEl: GuideDoc = {
+  metaTitle: "Χρησιμοποιήστε το Community Vote στο Claude",
+  metaDesc:
+    "Συνδέστε το Community Vote με το Claude για να βλέπετε τις ψηφοφορίες σας, να ψηφίζετε και να δημιουργείτε ψηφοφορίες ζητώντας το. Πώς συνδέεται, τι κάνει και πώς η ψήφος σας μένει μυστική.",
+  eyebrow: "Σύνδεση με το Claude",
+  title: "Χρησιμοποιήστε το Community Vote στο Claude",
+  intro:
+    "Συνδέστε τον λογαριασμό σας στο Community Vote με το Claude, τον βοηθό τεχνητής νοημοσύνης της Anthropic. Μετά μπορείτε να βλέπετε τις ψηφοφορίες σας, να ψηφίζετε και να δημιουργείτε νέες ψηφοφορίες απλώς ζητώντας το.",
+  sections: [
+    {
+      title: "Σύνδεση",
+      lead: "Στο Claude (claude.ai):",
+      list: [
+        "Ανοίξτε **Customize → Connectors**, πατήστε **+ Add** και μετά **Add custom connector**.",
+        "Επικολλήστε **https://api.communityvote.app/mcp** και πατήστε **Continue**.",
+        "Πατήστε **Connect**, συνδεθείτε με τον λογαριασμό σας στο Community Vote και πατήστε **Αποδοχή**.",
+        "Σε μια συνομιλία, ενεργοποιήστε το Community Vote από το μενού εργαλείων.",
+      ],
+      after: [
+        "Σε πλάνο Team ή Enterprise, ο κάτοχος του οργανισμού προσθέτει πρώτα τη σύνδεση. Στο Claude Code, εκτελέστε **claude mcp add --transport http community-vote https://api.communityvote.app/mcp**.",
+      ],
+    },
+    {
+      title: "Τι μπορείτε να ζητήσετε",
+      list: [
+        "«Ποιες ψηφοφορίες είναι ανοιχτές στις κοινότητές μου και σε ποιες δεν έχω ψηφίσει ακόμη;»",
+        "«Δείξε μου το ψηφοδέλτιο για την επισκευή της στέγης και βοήθησέ με να ψηφίσω.»",
+        "«Φτιάξε μια ψηφοφορία στην Κύπρου 5: να βάψουμε το κλιμακοστάσιο; Ναι ή όχι, από την επόμενη Δευτέρα για μία εβδομάδα.»",
+      ],
+    },
+    {
+      title: "Τι μπορεί να κάνει το Claude",
+      list: [
+        "**Βλέπει τις κοινότητές σας:** όσες είστε εγκεκριμένο μέλος και αν είστε διαχειριστής εκεί.",
+        "**Δείχνει τις ψηφοφορίες:** την κατάσταση κάθε ψηφοφορίας (προσεχής, ανοιχτή ή κλειστή), τις ημερομηνίες, τις ερωτήσεις και τις επιλογές, και αν έχετε ψηφίσει.",
+        "**Ψηφίζει για εσάς:** μία επιλογή ανά ερώτηση σε ανοιχτή ψηφοφορία. Η ψήφος είναι οριστική, όπως και στον ιστότοπο.",
+        "**Δημιουργεί ψηφοφορία (διαχειριστές):** πρέπει να ξεκινά στο μέλλον, ώστε να μένει προσεχής και να μπορείτε ακόμη να την αλλάξετε στον ιστότοπο. Τα μέλη λαμβάνουν email όταν ανοίξει, και ισχύουν τα όρια του πλάνου σας.",
+        "**Ελέγχει τον λογαριασμό:** ποιος λογαριασμός Community Vote είναι συνδεδεμένος.",
+      ],
+      after: [
+        "Πριν ψηφίσει ή δημιουργήσει ψηφοφορία, το Claude σάς δείχνει τι θα στείλει και ζητά την επιβεβαίωσή σας.",
+      ],
+    },
+    {
+      title: "Η ψήφος σας μένει μυστική",
+      paragraphs: [
+        "Το Community Vote καταγράφει ότι ψηφίσατε χωριστά από το τι επιλέξατε, και τίποτα δεν συνδέει τα δύο. Το Claude βλέπει αν έχετε ψηφίσει, ποτέ τι ψήφισε κάποιος.",
+        "Αν ψηφίσετε μέσω του Claude, η επιλογή σας είναι μέρος της συνομιλίας σας με το Claude και διέπεται από την πολιτική απορρήτου της Anthropic. Σε εμάς αποθηκεύεται όπως κάθε άλλη ψήφος, χωρίς σύνδεση με εσάς.",
+      ],
+    },
+    {
+      title: "Αποσύνδεση και βοήθεια",
+      paragraphs: [
+        "Αφαιρέστε το Community Vote από τις ρυθμίσεις συνδέσεων του Claude οποιαδήποτε στιγμή, και το Claude δεν έχει πλέον πρόσβαση. Ερωτήσεις ή προβλήματα: **support@communityvote.app**.",
+      ],
+    },
+  ],
+};
+
 export function guideDoc(
-  kind: "compare" | "anonymity" | "security",
+  kind: "compare" | "anonymity" | "security" | "claude",
   locale: Locale,
 ): GuideDoc {
   const el = locale === "el";
   if (kind === "compare") return el ? compareEl : compareEn;
   if (kind === "anonymity") return el ? anonymityEl : anonymityEn;
+  if (kind === "claude") return el ? claudeEl : claudeEn;
   return el ? securityEl : securityEn;
 }
