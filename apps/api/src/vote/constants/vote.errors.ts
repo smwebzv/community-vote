@@ -31,11 +31,11 @@ export const VoteErrors = {
   },
   ELECTION_NOT_ACTIVE_BY_DATE: {
     code: VoteErrorCodes.ELECTION_NOT_ACTIVE_BY_DATE,
-    message: 'Election is start yet or it is finished!',
+    message: 'This vote has not started yet or has already ended.',
   },
   ELECTION_NOT_ACTIVE_BY_STATUS: {
     code: VoteErrorCodes.ELECTION_NOT_ACTIVE_BY_STATUS,
-    message: 'Election is about to start soon!',
+    message: 'This vote is not open for voting.',
   },
   CANDIDATE_NOT_FOUND: {
     code: VoteErrorCodes.CANDIDATE_NOT_FOUND,
