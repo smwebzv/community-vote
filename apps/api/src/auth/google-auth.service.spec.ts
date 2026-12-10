@@ -94,6 +94,9 @@ describe('GoogleAuthService', () => {
       nonce: 'secret',
     });
     expect(mail.notifyNewUser).toHaveBeenCalledTimes(1);
+    expect(mail.notifyNewUser).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'ana@gmail.com', google: true }),
+    );
   });
 
   it('keeps the profile of someone who signed up by e-mail before', async () => {

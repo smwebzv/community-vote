@@ -146,6 +146,20 @@ describe('MailService member notifications', () => {
       expect(mail.subject).toBe('New user: Ana (ana@x.com)');
       expect(mail.html).toContain('Greek (Cyprus)');
       expect(mail.html).toContain('Building A');
+      expect(mail.html).not.toContain('Google');
+    });
+
+    it('says so when someone registers with Google', async () => {
+      await service.notifyNewUser({
+        name: 'Ana',
+        email: 'ana@x.com',
+        google: true,
+      });
+
+      const mail = mailer.sendMail.mock.calls[0][0];
+      expect(mail.subject).toBe('New user via Google: Ana (ana@x.com)');
+      expect(mail.html).toContain('Signed up with');
+      expect(mail.html).toContain('Google (email already confirmed)');
     });
 
     it('emails support@ when someone confirms their email', async () => {

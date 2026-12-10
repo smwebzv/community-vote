@@ -142,7 +142,7 @@ export class GoogleAuthService {
       },
       select: userSelect,
     });
-    void this.mail.notifyNewUser(user);
+    void this.mail.notifyNewUser({ ...user, google: true });
     return user;
   }
 

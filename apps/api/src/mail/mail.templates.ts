@@ -228,6 +228,7 @@ type SupportUserInfo = {
   locale?: string | null;
   communityTitle?: string | null;
   joinedCommunityTitle?: string | null;
+  google?: boolean;
   appUrl: string;
 };
 
@@ -237,6 +238,9 @@ function supportUserRows(params: SupportUserInfo): [string, string][] {
     ['Email', params.email],
     ['Language', languageLabel(params.locale)],
   ];
+  if (params.google) {
+    rows.push(['Signed up with', 'Google (email already confirmed)']);
+  }
   if (params.communityTitle) {
     rows.push(['Created community', params.communityTitle]);
   }
@@ -259,7 +263,7 @@ export function newUserEmail(params: SupportUserInfo) {
   });
 
   return {
-    subject: `New user: ${params.name} (${params.email})`,
+    subject: `New user${params.google ? ' via Google' : ''}: ${params.name} (${params.email})`,
     html,
     text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
   };

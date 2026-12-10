@@ -29,6 +29,7 @@ type SupportAlertInfo = {
   locale?: string | null;
   communityTitle?: string | null;
   joinedCommunityTitle?: string | null;
+  google?: boolean;
 };
 
 export { getAppUrl };
