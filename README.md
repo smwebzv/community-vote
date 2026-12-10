@@ -18,6 +18,8 @@ The commit history and the server configuration are left out.
   it closes, and a printable record.
 - **Billing:** monthly or yearly plans, or a one-off pass for a single vote,
   through Paddle.
+- **Sign-in:** email and password, or Continue with Google, which needs no
+  confirmation email ([how it works](apps/api/src/auth/google-auth.service.ts)).
 - **Languages:** English and Greek.
 - **Claude connector (MCP):** members can list their votes and vote from Claude,
   and admins can create votes. Sign-in is OAuth 2.1 through Supabase
