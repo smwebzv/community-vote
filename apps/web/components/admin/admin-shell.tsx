@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { Suspense, use, useEffect, useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
-  ChevronsUpDown,
   CreditCard,
   History,
   LayoutDashboard,
@@ -18,8 +17,10 @@ import {
   X,
 } from "lucide-react";
 import { logoutAction } from "@/app/actions/user/logout/actions";
+import { CommunitySwitcher } from "@/components/admin/community-switcher";
 import { BrandLogo } from "@/components/brand-logo";
 import { useI18n } from "@/components/i18n/language-provider";
+import type { SwitchCommunity } from "@/lib/community-switch";
 
 type Item = {
   href: string;
@@ -29,8 +30,12 @@ type Item = {
   badge?: number;
 };
 
-/** The two values that need an API round-trip. Everything else is instant. */
-export type ShellMeta = { communityName: string; pendingCount: number };
+/** The values that need an API round-trip. Everything else is instant. */
+export type ShellMeta = {
+  communityName: string;
+  pendingCount: number;
+  communities?: SwitchCommunity[];
+};
 
 type Props = {
   communityId: string;
@@ -106,10 +111,10 @@ export function AdminShell({
   ];
   const community: Item[] = [
     {
-      href: `/community/${communityId}`,
+      href: `${base}/timeline`,
       label: ui.shellTimeline,
       icon: History,
-      match: startsWith(`/community/${communityId}`),
+      match: startsWith(`${base}/timeline`),
     },
   ];
   const account: Item[] = [
@@ -130,7 +135,9 @@ export function AdminShell({
   const renderMenu = (m: ShellMeta | null) => (
     <SidebarContent
       pathname={pathname}
+      communityId={communityId}
       communityName={m?.communityName}
+      communities={m?.communities ?? []}
       main={workspaceItems(m?.pendingCount ?? 0)}
       community={community}
       account={account}
@@ -201,7 +208,9 @@ export function AdminShell({
 
 function SidebarContent({
   pathname,
+  communityId,
   communityName,
+  communities,
   main,
   community,
   account,
@@ -210,7 +219,9 @@ function SidebarContent({
   onNavigate,
 }: {
   pathname: string;
+  communityId: string;
   communityName?: string;
+  communities: SwitchCommunity[];
   main: Item[];
   community: Item[];
   account: Item[];
@@ -237,12 +248,12 @@ function SidebarContent({
           </span>
         </Link>
 
-        {/* The community this workspace runs; opens the list of all of them. */}
-        <Link
-          href="/my-communities"
-          onClick={onNavigate}
-          title={ui.shellAllCommunities}
-          className="mt-5 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 transition-colors hover:border-white/20 hover:bg-white/[0.07]"
+        {/* The community this workspace runs; opens the list to switch. */}
+        <CommunitySwitcher
+          communityId={communityId}
+          communities={communities}
+          pathname={pathname}
+          onNavigate={onNavigate}
         >
           <span
             aria-hidden
@@ -256,9 +267,7 @@ function SidebarContent({
             </span>
             <span className="block truncate text-xs text-slate-400">{ui.shellAdmin}</span>
           </span>
-          <ChevronsUpDown aria-hidden className="h-4 w-4 shrink-0 text-slate-400" />
-          <span className="sr-only">{ui.shellAllCommunities}</span>
-        </Link>
+        </CommunitySwitcher>
       </div>
 
       <nav className="flex flex-1 flex-col overflow-y-auto px-3 py-2" aria-label={ui.shellAdmin}>

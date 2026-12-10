@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { getCommunityName, getMembers, getSession } from "@/lib/server/admin-data";
+import {
+  getCommunityName,
+  getMembers,
+  getMyCommunities,
+  getSession,
+} from "@/lib/server/admin-data";
 import { noIndex } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { isSafeId } from "@/lib/api-path";
@@ -23,9 +28,11 @@ export default async function AdminLayout({
   const meta = Promise.all([
     getCommunityName(communityId),
     getMembers(communityId),
-  ]).then(([communityName, { pendingCount }]) => ({
+    getMyCommunities(),
+  ]).then(([communityName, { pendingCount }, communities]) => ({
     communityName,
     pendingCount,
+    communities,
   }));
 
   return (

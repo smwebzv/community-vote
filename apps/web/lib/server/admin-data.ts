@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { apiPath } from "@/lib/api-path";
+import type { SwitchCommunity } from "@/lib/community-switch";
 
 /**
  * Small server-side readers shared by the admin layout and its pages.
@@ -51,17 +52,24 @@ async function api<T>(path: string): Promise<T | null> {
   }
 }
 
-/** Name of one community the signed-in user belongs to. */
-export const getCommunityName = cache(async (communityId: string) => {
+/** The communities of the signed-in user, the ones they run first. */
+export const getMyCommunities = cache(async (): Promise<SwitchCommunity[]> => {
   const { user } = await getSession();
-  if (!user?.id) return "Community";
+  if (!user?.id) return [];
   const data = await api<{
-    admins?: { id: string; title?: string }[];
-    members?: { id: string; title?: string }[];
+    admins?: { id: string; title: string }[];
+    members?: { id: string; title: string }[];
   }>(`/community/${user.id}`);
-  const all = [...(data?.admins ?? []), ...(data?.members ?? [])];
-  return all.find((c) => c.id === communityId)?.title ?? "Community";
+  return [
+    ...(data?.admins ?? []).map((c) => ({ ...c, isAdmin: true })),
+    ...(data?.members ?? []).map((c) => ({ ...c, isAdmin: false })),
+  ];
 });
+
+/** Name of one community the signed-in user belongs to. */
+export const getCommunityName = async (communityId: string) =>
+  (await getMyCommunities()).find((c) => c.id === communityId)?.title ??
+  "Community";
 
 /** Members of a community (admin only on the API side). */
 export const getMembers = cache(async (communityId: string) => {

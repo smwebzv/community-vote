@@ -68,29 +68,36 @@ export function CommunitiesSkeleton() {
   );
 }
 
-/** Member view of a community: the timeline. */
+/** The timeline itself, without a menu: the admin layout already has one. */
+export function TimelineSkeleton({ className }: { className: string }) {
+  return (
+    <Busy>
+      <main className={`${PAGE_SHELL} ${className}`}>
+        <div className="mx-auto w-full max-w-3xl">
+          <Skeleton className="h-3 w-32" />
+          <Skeleton className="mt-3 h-10 w-72 max-w-full" />
+          <Skeleton className="mt-3 h-4 w-96 max-w-full" />
+          <div className="relative mt-10 pl-12">
+            <div aria-hidden className="absolute bottom-0 left-4 top-4 w-px bg-slate-200" />
+            <Skeleton className="h-64 rounded-3xl !bg-slate-900/90" />
+            <Skeleton className="mt-8 h-3 w-28" />
+            <Skeleton className="mt-4 h-40 rounded-2xl" />
+            <Skeleton className="mt-4 h-40 rounded-2xl" />
+          </div>
+        </div>
+      </main>
+    </Busy>
+  );
+}
+
+/** Member view of a community: the timeline under the top bar. */
 export function CommunitySkeleton() {
   // loading.tsx can't await params, so read the id on the client.
   const communityId = useParams<{ communityId?: string }>().communityId;
   return (
     <>
       <AppNav communityId={communityId} />
-      <Busy>
-        <main className={`${PAGE_SHELL} py-8 sm:py-10`}>
-          <div className="mx-auto w-full max-w-3xl">
-            <Skeleton className="h-3 w-32" />
-            <Skeleton className="mt-3 h-10 w-72 max-w-full" />
-            <Skeleton className="mt-3 h-4 w-96 max-w-full" />
-            <div className="relative mt-10 pl-12">
-              <div aria-hidden className="absolute bottom-0 left-4 top-4 w-px bg-slate-200" />
-              <Skeleton className="h-64 rounded-3xl !bg-slate-900/90" />
-              <Skeleton className="mt-8 h-3 w-28" />
-              <Skeleton className="mt-4 h-40 rounded-2xl" />
-              <Skeleton className="mt-4 h-40 rounded-2xl" />
-            </div>
-          </div>
-        </main>
-      </Busy>
+      <TimelineSkeleton className="py-8 sm:py-10" />
     </>
   );
 }

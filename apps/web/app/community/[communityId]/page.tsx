@@ -1,13 +1,12 @@
 import { cookies } from "next/headers";
-import { AdminShell } from "@/components/admin/admin-shell";
 import { AppNav } from "@/components/nav";
 import { CommunityTimeline } from "@/components/community/community-timeline";
 import { getElections } from "@/app/actions/election/get/actions";
-import { getCommunityName, getMembers } from "@/lib/server/admin-data";
+import { getCommunityName } from "@/lib/server/admin-data";
 import { PAGE_SHELL } from "@/lib/layout";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/locale";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { apiPath, isSafeId } from "@/lib/api-path";
 
 export default async function CommunityTimelinePage({
@@ -35,7 +34,8 @@ export default async function CommunityTimelinePage({
   const admin: { isAdmin?: boolean } = communityRes?.ok
     ? await communityRes.json().catch(() => ({}))
     : {};
-  const isAdmin = Boolean(admin.isAdmin);
+  // Admins have the timeline in their workspace, where the menu stays put.
+  if (admin.isAdmin) redirect(`/admin/${communityId}/timeline`);
   const ui = getMessages(await getRequestLocale()).ui;
 
   const body = elections.ok ? (
@@ -43,26 +43,11 @@ export default async function CommunityTimelinePage({
       name={name}
       elections={elections.elections}
       communityId={communityId}
-      isAdmin={isAdmin}
+      isAdmin={false}
     />
   ) : (
     <p className="text-sm text-red-600">{ui.errorPrefix} {elections.error}</p>
   );
-
-  // Admins see this inside their workspace; members get the simple top bar.
-  if (isAdmin) {
-    const { pendingCount } = await getMembers(communityId);
-    return (
-      <AdminShell
-        communityId={communityId}
-        meta={{ communityName: name, pendingCount }}
-        userName={user.name}
-        userEmail={user.email}
-      >
-        <div className={`${PAGE_SHELL} py-8`}>{body}</div>
-      </AdminShell>
-    );
-  }
 
   return (
     <>
