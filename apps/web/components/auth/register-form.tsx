@@ -15,6 +15,8 @@ import {
   useEmailTypoCheck,
 } from "@/components/auth/email-typo-hint";
 import { CommunitySearch } from "@/components/auth/community-search";
+import { UnconfirmedNotice } from "@/components/auth/unconfirmed-notice";
+import { track } from "@/lib/analytics";
 
 const initialState: RegisterState = {};
 
@@ -60,13 +62,37 @@ export default function RegisterForm() {
       });
   }, [inviteCommunityId]);
 
+  useEffect(() => {
+    if (state.registeredEmail) track("sign_up", { method: "email" });
+  }, [state.registeredEmail]);
+
   const isInviteFlow = Boolean(inviteCommunityId);
+  const loginHref = isInviteFlow
+    ? `/login?communityId=${inviteCommunityId}`
+    : "/login";
+
+  if (state.registeredEmail) {
+    return (
+      <AuthShell eyebrow={t.auth.created} title={t.ui.confirmEyebrow}>
+        <UnconfirmedNotice email={state.registeredEmail} />
+        <Link
+          href={loginHref}
+          className="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-accent px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+        >
+          {t.nav.login}
+        </Link>
+      </AuthShell>
+    );
+  }
+
+  // Whoever creates a community is its admin at once: nobody approves them.
+  const lead = communityType === "join" ? t.auth.registerLead : undefined;
 
   return (
     <AuthShell
       eyebrow={t.auth.registerEyebrow}
       title={isInviteFlow ? t.auth.joinTitle : t.auth.registerTitle}
-      lead={isInviteFlow ? t.auth.joinLead : t.auth.registerLead}
+      lead={isInviteFlow ? t.auth.joinLead : lead}
     >
       {isInviteFlow && inviteCommunity ? (
         <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
@@ -110,11 +136,7 @@ export default function RegisterForm() {
           <p className="-mt-2 text-sm text-slate-600">
             {t.auth.alreadyHave}{" "}
             <Link
-              href={
-                isInviteFlow
-                  ? `/login?communityId=${inviteCommunityId}`
-                  : "/login"
-              }
+              href={loginHref}
               className="font-semibold text-slate-950 underline decoration-accent decoration-2 underline-offset-4"
             >
               {t.auth.logInInstead}
@@ -194,11 +216,7 @@ export default function RegisterForm() {
       <p className="mt-4 text-center text-sm text-slate-500">
         {t.auth.alreadyAccount}{" "}
         <Link
-          href={
-            isInviteFlow
-              ? `/login?communityId=${inviteCommunityId}`
-              : "/login"
-          }
+          href={loginHref}
           className="font-semibold text-slate-950 underline decoration-accent decoration-2 underline-offset-4"
         >
           {t.nav.login}

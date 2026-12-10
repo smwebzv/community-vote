@@ -32,7 +32,6 @@ export type Messages = {
     register: string;
     pendingNote: string;
     created: string;
-    createdBody: string;
     invalid: string;
     registerEyebrow: string;
     registerTitle: string;
@@ -281,8 +280,6 @@ const en: Messages = {
     pendingNote:
       "Registration still pending? You'll see a “waiting for approval” screen until an admin lets you in.",
     created: "Account created.",
-    createdBody:
-      "We sent you an email: confirm your address, then log in. An admin still has to approve you before you can vote.",
     invalid: "Invalid email or password",
     registerEyebrow: "Voter registration",
     registerTitle: "Register to vote",
@@ -602,8 +599,6 @@ const el: Messages = {
     pendingNote:
       "Η εγγραφή εκκρεμεί; Θα βλέπετε οθόνη αναμονής μέχρι να σας εγκρίνει ένας διαχειριστής.",
     created: "Ο λογαριασμός δημιουργήθηκε.",
-    createdBody:
-      "Σας στείλαμε email: επιβεβαιώστε τη διεύθυνση και συνδεθείτε. Ένας διαχειριστής πρέπει ακόμα να σας εγκρίνει πριν ψηφίσετε.",
     invalid: "Λάθος email ή κωδικός",
     registerEyebrow: "Εγγραφή ψηφοφόρου",
     registerTitle: "Εγγραφή για ψήφο",

@@ -1,13 +1,12 @@
 "use client";
 import Link from "next/link";
-import { Suspense, useActionState, useEffect } from "react";
+import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { PublicNav } from "@/components/nav";
 import { Button, Input } from "@/components/ui";
 import { UnconfirmedNotice } from "@/components/auth/unconfirmed-notice";
 import { PAGE_SHELL } from "@/lib/layout";
-import { track } from "@/lib/analytics";
 import { useI18n } from "@/components/i18n/language-provider";
 import {
   loginUser,
@@ -29,7 +28,6 @@ function LoginForm() {
   // Only a plain id counts as an invite; anything else is ignored.
   const rawCommunityId = searchParams.get("communityId") ?? "";
   const communityId = isSafeId(rawCommunityId) ? rawCommunityId : "";
-  const justRegistered = searchParams.get("registered") === "1";
   // A page that needs a login (e.g. "Allow Claude?") sends the user back there.
   const next = safeNextPath(searchParams.get("next"));
   const [state, formAction, isPending] = useActionState(
@@ -38,25 +36,12 @@ function LoginForm() {
   );
   const { t } = useI18n();
 
-  useEffect(() => {
-    if (!justRegistered) return;
-    track("sign_up", { method: "email" });
-  }, [justRegistered]);
-
   return (
     <AuthShell
       eyebrow={t.auth.loginEyebrow}
       title={t.auth.loginTitle}
       lead={communityId ? t.auth.loginLeadInvite : t.auth.loginLead}
     >
-      {justRegistered ? (
-        <p
-          role="status"
-          className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
-          <span className="font-semibold">{t.auth.created}</span> {t.auth.createdBody}
-        </p>
-      ) : null}
       {state.unconfirmedEmail ? (
         <UnconfirmedNotice email={state.unconfirmedEmail} />
       ) : null}

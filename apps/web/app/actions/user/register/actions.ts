@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { parseLocale } from "@/lib/i18n/config";
 import { LOCALE_COOKIE } from "@/lib/i18n/config";
@@ -27,6 +26,8 @@ export type RegisterState = {
       string
     >
   >;
+  /** Set once the account exists: where the confirmation mail went. */
+  registeredEmail?: string;
 };
 
 /** The API's message as one string (ValidationPipe sends a list), or null. */
@@ -146,8 +147,6 @@ export async function registerUser(
     };
   }
 
-  // Not logged in yet: send them to the login screen with a confirmation.
-  const params = new URLSearchParams({ registered: "1" });
-  if (payload.communityId) params.set("communityId", payload.communityId);
-  redirect(`/login?${params.toString()}`);
+  // Not logged in yet: the form makes way for "check your email".
+  return { registeredEmail: payload.email };
 }
