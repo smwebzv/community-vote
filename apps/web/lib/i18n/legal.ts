@@ -27,7 +27,7 @@ export const privacyEn: LegalDoc = {
     {
       title: "What we collect",
       list: [
-        "**Account:** your name, email address and password. The password is handled by our authentication provider and is stored hashed; we never see it.",
+        "**Account:** your name, email address and password. The password is handled by our authentication provider and is stored hashed; we never see it. If you continue with Google, we get your name and email address from Google and there is no password.",
         "**Communities:** the communities you create or join, your role (admin or member) and whether an admin approved you.",
         "**Votes:** that you voted in an election and when. Your chosen option is stored so your vote can be counted once, but the app never shows it to anyone: not to other members, not to community admins, and not in any export.",
         "**Billing (admins who pay):** for a subscription, the plan, billing interval and subscription status; for a single vote paid once, the Paddle payment reference, how many voters it covers and which vote it was used for. Payments are handled by Paddle; we never receive or store your card details.",
@@ -123,7 +123,7 @@ export const privacyEl: LegalDoc = {
     {
       title: "Τι συλλέγουμε",
       list: [
-        "**Λογαριασμός:** το όνομα, το email και τον κωδικό σας. Ο κωδικός περνά από τον πάροχο ταυτοποίησης και αποθηκεύεται hashed· δεν τον βλέπουμε ποτέ.",
+        "**Λογαριασμός:** το όνομα, το email και τον κωδικό σας. Ο κωδικός περνά από τον πάροχο ταυτοποίησης και αποθηκεύεται hashed· δεν τον βλέπουμε ποτέ. Αν συνεχίσετε με Google, παίρνουμε το όνομα και το email σας από την Google και δεν υπάρχει κωδικός.",
         "**Κοινότητες:** τις κοινότητες που δημιουργείτε ή στις οποίες εντάσσεστε, τον ρόλο σας (διαχειριστής ή μέλος) και αν σας ενέκρινε διαχειριστής.",
         "**Ψήφοι:** ότι ψηφίσατε σε μια ψηφοφορία και πότε. Η επιλογή σας αποθηκεύεται ώστε η ψήφος να μετρήσει μία φορά, αλλά η εφαρμογή δεν την δείχνει σε κανέναν: ούτε σε άλλα μέλη, ούτε σε διαχειριστές, ούτε σε εξαγωγή.",
         "**Χρέωση (διαχειριστές που πληρώνουν):** για συνδρομή, το πλάνο, η περίοδος χρέωσης και η κατάσταση συνδρομής· για μεμονωμένη ψηφοφορία που πληρώθηκε μία φορά, ο κωδικός πληρωμής του Paddle, πόσους ψηφοφόρους καλύπτει και για ποια ψηφοφορία χρησιμοποιήθηκε. Οι πληρωμές γίνονται μέσω Paddle· δεν λαμβάνουμε ούτε αποθηκεύουμε στοιχεία κάρτας.",

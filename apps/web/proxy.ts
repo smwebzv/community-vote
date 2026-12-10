@@ -29,6 +29,8 @@ function isPublicPath(path: string) {
   if (publicPaths.includes(path)) return true;
   if (path.startsWith("/invite/")) return true;
   if (path.startsWith("/for/")) return true;
+  // Sign-in with Google: an old, dead session must not cut it short.
+  if (path.startsWith("/auth/google")) return true;
   // One-time voting links from the email: the token is the credential.
   if (path.startsWith("/v/")) return true;
   // Public results page: the token in the URL is the credential.

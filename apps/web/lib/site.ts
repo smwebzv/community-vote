@@ -10,4 +10,4 @@ export const SITE_DESCRIPTION =
 export const CONTACT_EMAIL = "support@communityvote.app";
 
 /** Shown on the legal pages. Update when you change a policy. */
-export const LEGAL_UPDATED = "9 December 2026";
+export const LEGAL_UPDATED = "10 December 2026";

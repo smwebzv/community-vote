@@ -2,11 +2,9 @@
 
 import type { ApiErrorBody } from "@community-vote/shared";import { z } from "zod";
 import { redirect } from "next/navigation";
-import { applyUserLocale } from "@/app/actions/user/locale/actions";
-import { setAuthCookies } from "@/lib/server/auth";
+import { startSession } from "@/lib/server/session";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/locale";
-import { apiPath, isSafeId } from "@/lib/api-path";
 import { safeNextPath } from "@/lib/redirects";
 
 export type LoginDataResponse = {
@@ -107,25 +105,7 @@ export async function loginUser(
 
   const data = await response.json();
 
-  await setAuthCookies(data.accessToken, data.refreshToken, data.user);
-  await applyUserLocale(data.user?.locale);
-
-  const communityId = String(formData.get("communityId") ?? "").trim();
-  // The id comes from the ?communityId= of the login link: only a plain id
-  // may go into the path, or a crafted link could make this POST hit any
-  // endpoint with the fresh token (e.g. "../billing/cancel?").
-  if (isSafeId(communityId) && data.accessToken) {
-    await fetch(
-      process.env.NEXT_PUBLIC_API_URL + apiPath`/community/${communityId}/join`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${data.accessToken}`,
-        },
-      },
-    );
-  }
+  await startSession(data, formData.get("communityId"));
 
   const next = safeNextPath(formData.get("next"));
   if (next) redirect(next);

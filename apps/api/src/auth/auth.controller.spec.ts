@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { GoogleAuthService } from './google-auth.service';
 import { MailService } from 'src/mail/mail.service';
 
 jest.mock('../../generated/prisma/client', () => ({
@@ -29,6 +30,7 @@ describe('AuthController', () => {
       providers: [
         { provide: AuthService, useValue: auth },
         { provide: MailService, useValue: mail },
+        { provide: GoogleAuthService, useValue: {} },
       ],
     }).compile();
 

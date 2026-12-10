@@ -17,7 +17,7 @@ import { throwAppException } from 'src/common/exceptions/app-error';
 import { MailService } from 'src/mail/mail.service';
 import { isTransientAuthError } from 'src/supabase/auth-errors';
 
-const userSelect = {
+export const userSelect = {
   id: true,
   name: true,
   email: true,
@@ -31,7 +31,7 @@ const userSelect = {
  * Do the same here, or "Ana@x.com" and "ana@x.com" end up as two different
  * people in our User table and one Supabase account.
  */
-const normalizeEmail = (email: string) => email.trim().toLowerCase();
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 @Injectable()
 export class AuthService {

@@ -60,6 +60,9 @@ export type Messages = {
     privacy: string;
     alreadyAccount: string;
     joinAfterLogin: string;
+    googleContinue: string;
+    googleOr: string;
+    googleFailed: string;
     emailTypo: string;
     emailTypoFix: string;
     emailTypoKeep: string;
@@ -310,6 +313,9 @@ const en: Messages = {
     privacy: "Privacy Policy",
     alreadyAccount: "Already have an account?",
     joinAfterLogin: "and we'll send your join request.",
+    googleContinue: "Continue with Google",
+    googleOr: "or",
+    googleFailed: "Google sign-in did not go through. Try again, or use your email.",
     emailTypo: "Did you mean {email}?",
     emailTypoFix: "Yes, fix it",
     emailTypoKeep: "No, my address is correct",
@@ -629,6 +635,9 @@ const el: Messages = {
     privacy: "Πολιτική απορρήτου",
     alreadyAccount: "Έχετε ήδη λογαριασμό;",
     joinAfterLogin: "και θα στείλουμε το αίτημα συμμετοχής.",
+    googleContinue: "Συνέχεια με Google",
+    googleOr: "ή",
+    googleFailed: "Η σύνδεση με Google δεν ολοκληρώθηκε. Δοκιμάστε ξανά ή χρησιμοποιήστε το email σας.",
     emailTypo: "Μήπως εννοείτε {email};",
     emailTypoFix: "Ναι, διόρθωση",
     emailTypoKeep: "Όχι, η διεύθυνση είναι σωστή",

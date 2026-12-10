@@ -22,6 +22,7 @@ export default function robots(): MetadataRoute.Robots {
           "/confirm-email",
           "/reset-password",
           "/api/",
+          "/auth/",
           "/pending",
           "/logout",
         ],

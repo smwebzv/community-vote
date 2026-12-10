@@ -9,6 +9,8 @@ import { MailService } from 'src/mail/mail.service';
 import { ConfirmEmailDto, ResendConfirmationDto } from './dto/confirm-email';
 import { RefreshTokenDto } from './dto/refresh-token';
 import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset';
+import { GoogleSignInDto } from './dto/google-sign-in';
+import { GoogleAuthService } from './google-auth.service';
 
 // Brute-force protection: 10 requests / minute / IP on every auth route.
 @Throttle({ default: { limit: 10, ttl: 60_000 } })
@@ -17,6 +19,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly mail: MailService,
+    private readonly google: GoogleAuthService,
   ) {}
 
   @Public()
@@ -88,6 +91,22 @@ export class AuthController {
   @HttpCode(200)
   async login(@Body() loginDto: LoginUserDto) {
     const result = await this.authService.login(loginDto, VoterRole.VOTER);
+    return { message: 'Login successful', ...result };
+  }
+
+  /** Google's address and the secret the site keeps until they come back. */
+  @Public()
+  @Post('google/start')
+  @HttpCode(200)
+  startGoogle() {
+    return this.google.start();
+  }
+
+  @Public()
+  @Post('google')
+  @HttpCode(200)
+  async googleSignIn(@Body() dto: GoogleSignInDto) {
+    const result = await this.google.signIn(dto);
     return { message: 'Login successful', ...result };
   }
 

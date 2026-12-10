@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { PublicNav } from "@/components/nav";
 import { Button, Input } from "@/components/ui";
+import { GoogleButton } from "@/components/auth/google-button";
+import { TermsNote } from "@/components/auth/terms-note";
 import { UnconfirmedNotice } from "@/components/auth/unconfirmed-notice";
 import { PAGE_SHELL } from "@/lib/layout";
 import { useI18n } from "@/components/i18n/language-provider";
@@ -45,7 +47,12 @@ function LoginForm() {
       {state.unconfirmedEmail ? (
         <UnconfirmedNotice email={state.unconfirmedEmail} />
       ) : null}
-      <form className="mt-7 space-y-4" action={formAction}>
+      <GoogleButton
+        communityId={communityId}
+        next={next}
+        failed={searchParams.get("google") === "failed"}
+      />
+      <form className="mt-6 space-y-4" action={formAction}>
         {communityId ? (
           <input type="hidden" name="communityId" value={communityId} />
         ) : null}
@@ -84,6 +91,7 @@ function LoginForm() {
         >
           {isPending ? t.auth.submitting : t.auth.submit}
         </Button>
+        <TermsNote />
       </form>
       <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
         {t.auth.pendingNote}

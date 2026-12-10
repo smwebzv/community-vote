@@ -16,6 +16,8 @@ import {
 } from "@/components/auth/email-typo-hint";
 import { CommunitySearch } from "@/components/auth/community-search";
 import { UnconfirmedNotice } from "@/components/auth/unconfirmed-notice";
+import { GoogleButton } from "@/components/auth/google-button";
+import { TermsNote } from "@/components/auth/terms-note";
 import { track } from "@/lib/analytics";
 
 const initialState: RegisterState = {};
@@ -103,8 +105,10 @@ export default function RegisterForm() {
         </div>
       ) : null}
 
+      <GoogleButton communityId={inviteCommunityId} />
+
       <form
-        className="mt-7 space-y-4"
+        className="mt-6 space-y-4"
         action={formAction}
         onSubmit={emailTypo.guardSubmit}
       >
@@ -201,17 +205,7 @@ export default function RegisterForm() {
         <Button variant="accent" className="w-full py-3.5" type="submit" disabled={isPending}>
           {isPending ? t.auth.registering : t.auth.submitRegister}
         </Button>
-        <p className="text-center text-xs leading-relaxed text-slate-500">
-          {t.auth.agree}{" "}
-          <Link href="/terms" target="_blank" className="font-semibold underline underline-offset-2 hover:text-slate-950">
-            {t.auth.terms}
-          </Link>{" "}
-          &amp;{" "}
-          <Link href="/privacy" target="_blank" className="font-semibold underline underline-offset-2 hover:text-slate-950">
-            {t.auth.privacy}
-          </Link>
-          .
-        </p>
+        <TermsNote />
       </form>
       <p className="mt-4 text-center text-sm text-slate-500">
         {t.auth.alreadyAccount}{" "}
