@@ -152,15 +152,15 @@ export function ballotToText(
  */
 export function draftToText(
   questions: { title: string; answers: string[] }[],
-  words: YesNo,
 ): string {
-  return ballotToText(
-    questions.map(({ title, answers }) => ({
-      title: tidy(title),
-      options: answers
-        .map((answer) => tidy(answer).replace(/[?;;؟？\s]+$/u, ""))
-        .filter(Boolean),
-    })),
-    words,
-  );
+  return questions
+    .map(({ title, answers }) =>
+      [
+        tidy(title),
+        ...answers.map((answer) => tidy(answer).replace(/[?;;؟？\s]+$/u, "")),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    )
+    .join("\n\n");
 }

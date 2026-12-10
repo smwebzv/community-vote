@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
-import type { BallotDraft } from "@community-vote/shared";
+import type { ChatBallot } from "@community-vote/shared";
 import { ChevronDown, Plus } from "lucide-react";
 import {
   addElection,
@@ -24,7 +24,6 @@ import {
   TEXT_ACTION,
   segment,
 } from "@/components/admin/panel";
-import { BallotAiBox } from "@/components/admin/ballot-ai-box";
 import { BallotTextEditor } from "@/components/admin/ballot-text-editor";
 import {
   BallotModeSwitch,
@@ -88,10 +87,16 @@ const QUICK_LENGTHS = [
 
 type Props = {
   communityId: string;
+  /** The ballot AI wrote, when the admin goes on by hand. */
+  initial?: ChatBallot | null;
   onSuccess?: () => void;
 };
 
-export default function AddNewElection({ communityId, onSuccess }: Props) {
+export default function AddNewElection({
+  communityId,
+  initial,
+  onSuccess,
+}: Props) {
   const { t } = useI18n();
   const ui = t.ui;
   const router = useRouter();
@@ -118,17 +123,18 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
   // The simple form is the default: the ballot and how long voting stays open.
   // Scheduling for later and a description sit behind a toggle.
   const [advanced, setAdvanced] = useState(false);
-  const [duration, setDuration] = useState(3 * DAY);
+  const [duration, setDuration] = useState((initial?.days ?? 3) * DAY);
+  // AI can set any number of days; that length gets its own button.
+  const ownDays =
+    initial && !QUICK_LENGTHS.some((l) => l.ms === initial.days * DAY)
+      ? initial.days
+      : null;
   // "text": the whole ballot typed as plain text (the default, easiest for
   // most people). "fields": one input per answer, with option details.
   const [mode, setMode] = useState<BallotMode>("text");
-  const [ballotText, setBallotText] = useState("");
-  // While AI writes, the ballot is locked. `replaced` is what it wrote over.
-  const [drafting, setDrafting] = useState(false);
-  const [replaced, setReplaced] = useState<{
-    text: string;
-    duration: number;
-  } | null>(null);
+  const [ballotText, setBallotText] = useState(() =>
+    initial ? draftToText(initial.questions) : "",
+  );
   const [keptDetails, setKeptDetails] = useState<DetailsByName>(
     () => new Map(),
   );
@@ -162,7 +168,6 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
       setDescription("");
       setMode("text");
       setBallotText("");
-      setReplaced(null);
       setKeptDetails(new Map());
       setExpandedId(a.id);
       onSuccess?.();
@@ -265,12 +270,6 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
     setMode("text");
   };
 
-  const applyDraft = (draft: BallotDraft) => {
-    setReplaced(ballotText.trim() ? { text: ballotText, duration } : null);
-    setBallotText(draftToText(draft.questions, words));
-    if (draft.days) setDuration(draft.days * DAY);
-  };
-
   const useYesNo = () => {
     const yes = emptyRow();
     const no = emptyRow();
@@ -299,36 +298,20 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
       <div className="min-w-0 space-y-6 px-5 py-5 sm:px-6">
         <BallotModeSwitch
           mode={mode}
-          disabled={drafting}
           onText={switchToText}
           onFields={switchToFields}
         />
 
         {isText ? (
-          <fieldset disabled={drafting} className="min-w-0 space-y-6">
+          <>
             <input type="hidden" name="title" value={electionTitle} readOnly />
-            <BallotAiBox
-              communityId={communityId}
-              pending={drafting}
-              onPending={setDrafting}
-              onDraft={applyDraft}
-              onUndo={
-                replaced
-                  ? () => {
-                      setBallotText(replaced.text);
-                      setDuration(replaced.duration);
-                      setReplaced(null);
-                    }
-                  : undefined
-              }
-            />
             <BallotTextEditor
               value={ballotText}
               onChange={setBallotText}
               parsed={parsed}
               error={state.errors?.title?.[0]}
             />
-          </fieldset>
+          </>
         ) : (
           <section className="space-y-3">
             {/* Every question is the same card, in order, before any setting. */}
@@ -536,6 +519,16 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
                     {ui[l.key]}
                   </button>
                 ))}
+                {ownDays ? (
+                  <button
+                    type="button"
+                    aria-pressed={duration === ownDays * DAY}
+                    onClick={() => setDuration(ownDays * DAY)}
+                    className={segment(duration === ownDays * DAY)}
+                  >
+                    {ownDays} {ui.daysWord}
+                  </button>
+                ) : null}
               </div>
               {state.errors?.endDate?.[0] ? (
                 <span className="mt-1 block text-sm text-red-600">
@@ -614,7 +607,7 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
         <Button
           className="w-full cursor-pointer"
           type="submit"
-          disabled={isPending || drafting}
+          disabled={isPending}
         >
           {isPending ? ui.saving : ui.saveElection}
         </Button>

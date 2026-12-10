@@ -73,12 +73,10 @@ export function rowsFromOptions(
 
 export function BallotModeSwitch({
   mode,
-  disabled,
   onText,
   onFields,
 }: {
   mode: BallotMode;
-  disabled?: boolean;
   onText: () => void;
   onFields: () => void;
 }) {
@@ -95,7 +93,6 @@ export function BallotModeSwitch({
         <button
           key={key}
           type="button"
-          disabled={disabled}
           aria-pressed={mode === key}
           onClick={() => {
             if (mode !== key) go();

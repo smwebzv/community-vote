@@ -64,12 +64,23 @@ export type InviteBallot = {
   questions?: InviteQuestion[];
 };
 
-/**
- * POST /admin/communities/:id/elections/draft: the ballot AI made from a
- * description. No questions when there was nothing to vote on in it; `days`
- * is null when the description named none of the form's lengths.
- */
-export type BallotDraft = {
+/** The ballot AI has written so far in the chat that sets up a vote. */
+export type ChatBallot = {
   questions: { title: string; answers: string[] }[];
-  days: 1 | 3 | 7 | 14 | null;
+  /** How long voting stays open, from when the vote is created. */
+  days: number;
 };
+
+/** POST /admin/communities/:id/elections/chat: AI's next answer. */
+export type VoteChatReply = {
+  reply: string;
+  /** Short answers the admin can tap instead of typing; at most four. */
+  choices: string[];
+  /** Null while there is nothing to vote on yet. */
+  ballot: ChatBallot | null;
+};
+
+/** The conversation so far, sent along with every message. */
+export type VoteChatMessage =
+  | { role: "user"; text: string }
+  | ({ role: "assistant" } & VoteChatReply);

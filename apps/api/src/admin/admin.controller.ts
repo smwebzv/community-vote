@@ -1,10 +1,10 @@
 import type {
-  BallotDraft,
   ElectionRecord,
   Sendable,
+  VoteChatReply,
 } from '@community-vote/shared';
 import { AdminService } from './admin.service';
-import { BallotDraftService } from './ballot-draft.service';
+import { VoteChatService } from './vote-chat.service';
 import {
   Controller,
   Post,
@@ -16,7 +16,6 @@ import {
   Param,
 } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
-import { BallotDraftDto } from './dto/ballot-draft';
 import { AddElectionDto } from './dto/election-create';
 import { UpdateUserStatus } from './dto/user-status';
 import { InviteMembersDto } from './dto/invite-members';
@@ -33,7 +32,7 @@ export class AdminController {
   constructor(
     private readonly adminService: AdminService,
     private readonly audit: AuditService,
-    private readonly ballotDraft: BallotDraftService,
+    private readonly voteChat: VoteChatService,
   ) {}
 
   @Post('communities/:communityId/elections')
@@ -50,14 +49,14 @@ export class AdminController {
     return { message: 'Election added successfully', election };
   }
 
-  /** Turns a description into questions and answers. Creates nothing. */
-  @Post('communities/:communityId/elections/draft')
-  async draftBallot(
+  /** The next answer in a chat that sets up a vote. Creates nothing. */
+  @Post('communities/:communityId/elections/chat')
+  async chatAboutVote(
     @Param('communityId') communityId: string,
-    @Body() dto: BallotDraftDto,
+    @Body('messages') messages: unknown,
     @CurrentUser('id') adminId: string,
-  ): Promise<BallotDraft> {
-    return this.ballotDraft.draft(dto.description, communityId, adminId);
+  ): Promise<VoteChatReply> {
+    return this.voteChat.answer(messages, communityId, adminId);
   }
 
   @Put('communities/:communityId/election/:id')

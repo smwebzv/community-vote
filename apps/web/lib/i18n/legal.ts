@@ -60,18 +60,18 @@ export const privacyEn: LegalDoc = {
         "Resend: delivering emails.",
         "Paddle: payments, invoicing and tax, acting as merchant of record.",
         "Google Analytics and Google Ads conversion tracking: only if you accept analytics cookies.",
-        "Anthropic (Claude): only if you ask AI to write a ballot or connect Claude yourself; see below.",
+        "Anthropic (Claude): only if you set up a vote by chatting with AI or connect Claude yourself; see below.",
       ],
       after: [
         "We may also disclose data when the law requires it. Some providers process data outside your country; where that happens we rely on their standard contractual safeguards.",
       ],
     },
     {
-      title: "AI ballot drafts (optional)",
-      lead: "When you create a vote, you can describe it and have Claude, Anthropic's AI, write the questions and answers. Nothing is sent until you press the button.",
+      title: "Setting up a vote with AI (optional)",
+      lead: "Admins can create a vote by chatting with AI. The AI is Claude, made by Anthropic. Nothing is sent until you send a message, and you can always use the form instead.",
       list: [
-        "**What is sent:** only the description you typed. Not your name or email address, and nothing about your community, its members or its votes. Please leave other people's private details out of it.",
-        "**What happens to it:** Anthropic processes it to write the draft. We don't store the description; we only record that you asked for a draft and when, to keep a daily limit. You check the draft, and nothing is created until you save the vote.",
+        "**What is sent:** only that conversation: what you write or tap, and the ballot written so far. Not your name or email address, and nothing about your community, its members or its votes. Please leave other people's private details out of it.",
+        "**What happens to it:** Anthropic processes it to write the answer. We don't store the conversation; we only record that you sent a message to AI and when, to keep a daily limit. Nothing is created until you press the button that creates the vote.",
       ],
     },
     {
@@ -164,18 +164,18 @@ export const privacyEl: LegalDoc = {
         "Resend: αποστολή email.",
         "Paddle: πληρωμές, τιμολόγηση και φόροι, ως έμπορος καταγραφής.",
         "Google Analytics και Google Ads conversion tracking: μόνο αν αποδεχτείτε cookies ανάλυσης.",
-        "Anthropic (Claude): μόνο αν ζητήσετε από την τεχνητή νοημοσύνη να γράψει ψηφοδέλτιο ή αν συνδέσετε εσείς το Claude· δείτε παρακάτω.",
+        "Anthropic (Claude): μόνο αν στήσετε ψηφοφορία μιλώντας με την τεχνητή νοημοσύνη ή αν συνδέσετε εσείς το Claude· δείτε παρακάτω.",
       ],
       after: [
         "Μπορούμε επίσης να αποκαλύψουμε δεδομένα όταν το απαιτεί ο νόμος. Ορισμένοι πάροχοι επεξεργάζονται δεδομένα εκτός της χώρας σας· τότε βασιζόμαστε στις τυπικές συμβατικές τους εγγυήσεις.",
       ],
     },
     {
-      title: "Προσχέδια ψηφοδελτίου με τεχνητή νοημοσύνη (προαιρετικά)",
-      lead: "Όταν δημιουργείτε ψηφοφορία, μπορείτε να την περιγράψετε και το Claude, η τεχνητή νοημοσύνη της Anthropic, να γράψει τις ερωτήσεις και τις απαντήσεις. Τίποτα δεν στέλνεται πριν πατήσετε το κουμπί.",
+      title: "Δημιουργία ψηφοφορίας με τεχνητή νοημοσύνη (προαιρετικά)",
+      lead: "Οι διαχειριστές μπορούν να δημιουργήσουν ψηφοφορία μιλώντας με την τεχνητή νοημοσύνη (AI). Είναι το Claude της Anthropic. Τίποτα δεν στέλνεται πριν στείλετε μήνυμα, και μπορείτε πάντα να χρησιμοποιήσετε τη φόρμα.",
       list: [
-        "**Τι στέλνεται:** μόνο η περιγραφή που γράψατε. Όχι το όνομα ή το email σας, και τίποτα για την κοινότητά σας, τα μέλη ή τις ψηφοφορίες της. Μη γράφετε σε αυτήν προσωπικά στοιχεία άλλων.",
-        "**Τι γίνεται με αυτήν:** η Anthropic την επεξεργάζεται για να γράψει το προσχέδιο. Εμείς δεν αποθηκεύουμε την περιγραφή· καταγράφουμε μόνο ότι ζητήσατε προσχέδιο και πότε, για το ημερήσιο όριο. Ελέγχετε το προσχέδιο και τίποτα δεν δημιουργείται μέχρι να αποθηκεύσετε την ψηφοφορία.",
+        "**Τι στέλνεται:** μόνο αυτή η συνομιλία: ό,τι γράφετε ή επιλέγετε και το ψηφοδέλτιο που έχει γραφτεί ως τώρα. Όχι το όνομα ή το email σας, και τίποτα για την κοινότητά σας, τα μέλη ή τις ψηφοφορίες της. Μη γράφετε σε αυτήν προσωπικά στοιχεία άλλων.",
+        "**Τι γίνεται με αυτήν:** η Anthropic την επεξεργάζεται για να γράψει την απάντηση. Εμείς δεν αποθηκεύουμε τη συνομιλία· καταγράφουμε μόνο ότι στείλατε μήνυμα στην τεχνητή νοημοσύνη και πότε, για το ημερήσιο όριο. Τίποτα δεν δημιουργείται μέχρι να πατήσετε το κουμπί που δημιουργεί την ψηφοφορία.",
       ],
     },
     {

@@ -148,7 +148,7 @@ describe("numbered answers", () => {
 
 describe("draftToText", () => {
   const read = (questions: Parameters<typeof draftToText>[0]) =>
-    shape(draftToText(questions, words));
+    shape(draftToText(questions));
 
   it("is read back as the same questions and answers", () => {
     const questions = [
