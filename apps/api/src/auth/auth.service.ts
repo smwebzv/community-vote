@@ -200,14 +200,16 @@ export class AuthService {
         email: loginDto.email,
         password: loginDto.password,
       });
-    if (error?.code === 'email_not_confirmed') {
+    if (
+      error?.code === 'email_not_confirmed' ||
+      (data.user && !data.user.email_confirmed_at)
+    ) {
+      // No address in the log: only that someone wanted in and could not.
+      this.logger.warn('Login refused: email not confirmed');
       throwAppException(UnauthorizedException, AuthErrors.EMAIL_NOT_CONFIRMED);
     }
     if (error || !data.user) {
       throw new UnauthorizedException('Invalid credentials');
-    }
-    if (!data.user.email_confirmed_at) {
-      throwAppException(UnauthorizedException, AuthErrors.EMAIL_NOT_CONFIRMED);
     }
 
     // By id, not by the typed address: Supabase already matched the e-mail
@@ -269,6 +271,9 @@ export class AuthService {
       .auth.verifyOtp({ token_hash: tokenHash, type });
 
     if (error) {
+      this.logger.warn(
+        `Confirmation link refused (${type}): ${error.code ?? error.message}`,
+      );
       throwAppException(BadRequestException, AuthErrors.EMAIL_CONFIRM_INVALID);
     }
 

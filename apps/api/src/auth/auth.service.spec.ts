@@ -4,6 +4,7 @@ import {
   AuthRetryableFetchError,
 } from '@supabase/supabase-js';
 import {
+  Logger,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -322,7 +323,8 @@ describe('AuthService e-mail confirmation', () => {
     ).resolves.toBeDefined();
   });
 
-  it('blocks login until the e-mail is confirmed', async () => {
+  it('blocks login until the e-mail is confirmed, and logs it without the address', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
     adminAuth.signInWithPassword.mockResolvedValue({
       data: { user: null },
       error: { code: 'email_not_confirmed' },
@@ -342,14 +344,26 @@ describe('AuthService e-mail confirmation', () => {
     ).rejects.toMatchObject({
       response: { code: AuthErrorCodes.EMAIL_NOT_CONFIRMED },
     });
+    expect(warn.mock.calls).toEqual([
+      ['Login refused: email not confirmed'],
+      ['Login refused: email not confirmed'],
+    ]);
+    warn.mockRestore();
   });
 
-  it('rejects an invalid or used confirmation link', async () => {
-    authClient.auth.verifyOtp.mockResolvedValue({ error: new Error('expired') });
+  it('rejects an invalid or used confirmation link, and logs why', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+    authClient.auth.verifyOtp.mockResolvedValue({
+      error: new AuthApiError('expired', 403, 'otp_expired'),
+    });
     await expect(service.confirmEmail('bad', 'signup')).rejects.toMatchObject({
       response: { code: AuthErrorCodes.EMAIL_CONFIRM_INVALID },
     });
     expect(mail.notifyEmailConfirmed).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      'Confirmation link refused (signup): otp_expired',
+    );
+    warn.mockRestore();
   });
 
   it('confirms with a valid link', async () => {
