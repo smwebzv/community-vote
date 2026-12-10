@@ -119,16 +119,16 @@ export function AdminShell({
   ];
   const account: Item[] = [
     {
-      href: "/billing",
+      href: `${base}/billing`,
       label: t.nav.billing,
       icon: CreditCard,
-      match: startsWith("/billing"),
+      match: startsWith(`${base}/billing`),
     },
     {
-      href: "/account",
+      href: `${base}/account`,
       label: t.nav.account,
       icon: UserRound,
-      match: (p) => p === "/account",
+      match: startsWith(`${base}/account`),
     },
   ];
 

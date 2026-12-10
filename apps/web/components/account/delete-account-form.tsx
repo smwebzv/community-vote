@@ -9,6 +9,7 @@ import {
 import { Button, Input } from "@/components/ui";
 import type { AccountCopy } from "@/lib/i18n/account";
 import { fill } from "@/lib/i18n/ui";
+import { useBillingHref } from "@/lib/use-billing-href";
 
 const initialState: DeleteAccountState = {};
 
@@ -19,12 +20,13 @@ function Refusal({
   state: DeleteAccountState;
   copy: AccountCopy;
 }) {
+  const billingHref = useBillingHref();
   if (state.reason === "subscription") {
     return (
       <>
         {copy.blockedSubscription}{" "}
         <Link
-          href="/billing"
+          href={billingHref}
           className="font-semibold underline underline-offset-2"
         >
           {copy.goBilling}

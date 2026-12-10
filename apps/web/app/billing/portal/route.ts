@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { isSafeId } from "@/lib/api-path";
 
 /**
  * "Manage billing": signs the customer in to Paddle's hosted portal.
@@ -11,10 +12,15 @@ import { NextResponse } from "next/server";
  *
  * POST only (the button is a form), and the session cookie is SameSite=Lax,
  * so another website cannot trigger it for a visitor.
+ *
+ * When Paddle is unavailable we go back to the page the button was on:
+ * "community" is set when that was an admin's workspace.
  */
 export async function POST(request: Request) {
+  const community = (await request.formData().catch(() => null))?.get("community");
+  const page = isSafeId(community) ? `/admin/${community}/billing` : "/billing";
   const back = (query = "") =>
-    NextResponse.redirect(new URL(`/billing${query}`, request.url), 303);
+    NextResponse.redirect(new URL(`${page}${query}`, request.url), 303);
 
   const token = (await cookies()).get("access_token")?.value;
   if (!token) {

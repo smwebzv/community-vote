@@ -2,7 +2,7 @@
 
 import type { PackagePlan } from "@community-vote/shared";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { AlertTriangle, Check } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
 import { AdminPanel, ROW_BUTTON } from "@/components/admin/panel";
@@ -48,6 +48,7 @@ export function BillingManagePlan({
   initialBilling,
 }: Props) {
   const router = useRouter();
+  const { communityId } = useParams<{ communityId?: string }>();
   const { locale, t } = useI18n();
   const B = t.billing;
   const dateFormat = new Intl.DateTimeFormat(locale === "el" ? "el-CY" : "en-GB", {
@@ -222,6 +223,9 @@ export function BillingManagePlan({
               {billing.hasSubscription ? (
                 // A plain form post: the server signs in to Paddle's portal and redirects.
                 <form action="/billing/portal" method="post">
+                  {communityId ? (
+                    <input type="hidden" name="community" value={communityId} />
+                  ) : null}
                   <Button
                     type="submit"
                     variant="outline"

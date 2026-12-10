@@ -9,6 +9,7 @@ import { fill } from "@/lib/i18n/ui";
 import { checkoutSettings, getPaddle } from "@/lib/paddle";
 import { trackPurchase } from "@/lib/analytics";
 import type { PlanLimit } from "@/lib/plan-limit";
+import { useBillingHref } from "@/lib/use-billing-href";
 import {
   confirmVotePass,
   getBillingStatus,
@@ -43,6 +44,7 @@ export function PlanLimitModal({
   onPaid,
 }: Props) {
   const { t } = useI18n();
+  const billingHref = useBillingHref();
   const ui = t.ui;
   const plan = limit?.plan ?? planProp ?? "Free";
   const activeElections = limit?.activeElections ?? slotsProp ?? 1;
@@ -230,7 +232,7 @@ export function PlanLimitModal({
             {ui.keepEditing}
           </Button>
           <a
-            href="/billing"
+            href={billingHref}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400"

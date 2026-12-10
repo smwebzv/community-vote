@@ -10,6 +10,7 @@ import {
 import { useParams } from "next/navigation";
 import { useI18n } from "@/components/i18n/language-provider";
 import { memberStatusLabel } from "@/lib/i18n/ui";
+import { useBillingHref } from "@/lib/use-billing-href";
 import { PromoteMemberButton } from "@/components/admin/promote-member-button";
 import { Initials, PanelEmpty, ROW, ROW_BUTTON, ROWS } from "@/components/admin/panel";
 
@@ -52,6 +53,7 @@ export function PendingUsersList({
   const { t } = useI18n();
   const ui = t.ui;
   const params = useParams();
+  const billingHref = useBillingHref();
   const routeCommunityId = params.communityId as string | undefined;
   const [state, formAction, isPending] = useActionState(
     updateUserStatus,
@@ -73,7 +75,7 @@ export function PendingUsersList({
           {state.upgrade ? (
             <>
               {" "}
-              <Link href="/billing" className="underline underline-offset-2">
+              <Link href={billingHref} className="underline underline-offset-2">
                 {ui.seePlans}
               </Link>
             </>
