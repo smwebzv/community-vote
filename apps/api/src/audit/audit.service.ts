@@ -9,7 +9,8 @@ export type AuditAction =
   | 'member.rejected'
   | 'member.promoted'
   | 'member.demoted'
-  | 'members.invited';
+  | 'members.invited'
+  | 'ballot.drafted';
 
 export type AuditEntry = {
   communityId: string;
@@ -46,6 +47,13 @@ export class AuditService {
         `Could not write audit log (${entry.action}): ${(error as Error).message}`,
       );
     }
+  }
+
+  /** How often someone did one thing since a moment, for daily limits. */
+  countSince(actorId: string, action: AuditAction, since: Date) {
+    return this.prisma.auditLog.count({
+      where: { actorId, action, createdAt: { gte: since } },
+    });
   }
 
   /** Newest first, with the actor's name for display. */

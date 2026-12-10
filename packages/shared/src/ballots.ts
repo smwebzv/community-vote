@@ -63,3 +63,13 @@ export type InviteBallot = {
   candidates?: InviteCandidate[];
   questions?: InviteQuestion[];
 };
+
+/**
+ * POST /admin/communities/:id/elections/draft: the ballot AI made from a
+ * description. No questions when there was nothing to vote on in it; `days`
+ * is null when the description named none of the form's lengths.
+ */
+export type BallotDraft = {
+  questions: { title: string; answers: string[] }[];
+  days: 1 | 3 | 7 | 14 | null;
+};

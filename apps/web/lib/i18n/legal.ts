@@ -60,15 +60,23 @@ export const privacyEn: LegalDoc = {
         "Resend: delivering emails.",
         "Paddle: payments, invoicing and tax, acting as merchant of record.",
         "Google Analytics and Google Ads conversion tracking: only if you accept analytics cookies.",
-        "Anthropic (Claude): only if you connect Claude yourself; see below.",
+        "Anthropic (Claude): only if you ask AI to write a ballot or connect Claude yourself; see below.",
       ],
       after: [
         "We may also disclose data when the law requires it. Some providers process data outside your country; where that happens we rely on their standard contractual safeguards.",
       ],
     },
     {
+      title: "AI ballot drafts (optional)",
+      lead: "When you create a vote, you can describe it and have Claude, Anthropic's AI, write the questions and answers. Nothing is sent until you press the button.",
+      list: [
+        "**What is sent:** only the description you typed. Not your name or email address, and nothing about your community, its members or its votes. Please leave other people's private details out of it.",
+        "**What happens to it:** Anthropic processes it to write the draft. We don't store the description; we only record that you asked for a draft and when, to keep a daily limit. You check the draft, and nothing is created until you save the vote.",
+      ],
+    },
+    {
       title: "Claude connector (optional)",
-      lead: "You can connect Community Vote to Claude, Anthropic's AI assistant. Nothing is shared with Anthropic unless you connect Claude yourself and click Allow.",
+      lead: "You can connect Community Vote to Claude, Anthropic's AI assistant. The connector shares nothing with Anthropic unless you connect Claude yourself and click Allow.",
       list: [
         "**What Claude can see:** your name and email address, the communities you are an approved member of and whether you are an admin there, their votes (titles, options and dates) and whether you have voted. It can never look up how anyone voted.",
         "**What Claude can do when you ask:** cast your vote in an open vote, and create a vote in a community you run. A vote created this way starts in the future, so you can still check and change it on the site.",
@@ -156,15 +164,23 @@ export const privacyEl: LegalDoc = {
         "Resend: αποστολή email.",
         "Paddle: πληρωμές, τιμολόγηση και φόροι, ως έμπορος καταγραφής.",
         "Google Analytics και Google Ads conversion tracking: μόνο αν αποδεχτείτε cookies ανάλυσης.",
-        "Anthropic (Claude): μόνο αν συνδέσετε εσείς το Claude· δείτε παρακάτω.",
+        "Anthropic (Claude): μόνο αν ζητήσετε από την τεχνητή νοημοσύνη να γράψει ψηφοδέλτιο ή αν συνδέσετε εσείς το Claude· δείτε παρακάτω.",
       ],
       after: [
         "Μπορούμε επίσης να αποκαλύψουμε δεδομένα όταν το απαιτεί ο νόμος. Ορισμένοι πάροχοι επεξεργάζονται δεδομένα εκτός της χώρας σας· τότε βασιζόμαστε στις τυπικές συμβατικές τους εγγυήσεις.",
       ],
     },
     {
+      title: "Προσχέδια ψηφοδελτίου με τεχνητή νοημοσύνη (προαιρετικά)",
+      lead: "Όταν δημιουργείτε ψηφοφορία, μπορείτε να την περιγράψετε και το Claude, η τεχνητή νοημοσύνη της Anthropic, να γράψει τις ερωτήσεις και τις απαντήσεις. Τίποτα δεν στέλνεται πριν πατήσετε το κουμπί.",
+      list: [
+        "**Τι στέλνεται:** μόνο η περιγραφή που γράψατε. Όχι το όνομα ή το email σας, και τίποτα για την κοινότητά σας, τα μέλη ή τις ψηφοφορίες της. Μη γράφετε σε αυτήν προσωπικά στοιχεία άλλων.",
+        "**Τι γίνεται με αυτήν:** η Anthropic την επεξεργάζεται για να γράψει το προσχέδιο. Εμείς δεν αποθηκεύουμε την περιγραφή· καταγράφουμε μόνο ότι ζητήσατε προσχέδιο και πότε, για το ημερήσιο όριο. Ελέγχετε το προσχέδιο και τίποτα δεν δημιουργείται μέχρι να αποθηκεύσετε την ψηφοφορία.",
+      ],
+    },
+    {
       title: "Σύνδεση με το Claude (προαιρετικά)",
-      lead: "Μπορείτε να συνδέσετε το Community Vote με το Claude, τον βοηθό τεχνητής νοημοσύνης της Anthropic. Τίποτα δεν μοιράζεται με την Anthropic αν δεν συνδέσετε εσείς το Claude και πατήσετε «Αποδοχή».",
+      lead: "Μπορείτε να συνδέσετε το Community Vote με το Claude, τον βοηθό τεχνητής νοημοσύνης της Anthropic. Η σύνδεση δεν μοιράζεται τίποτα με την Anthropic αν δεν συνδέσετε εσείς το Claude και πατήσετε «Αποδοχή».",
       list: [
         "**Τι βλέπει το Claude:** το όνομα και το email σας, τις κοινότητες στις οποίες είστε εγκεκριμένο μέλος και αν είστε διαχειριστής εκεί, τις ψηφοφορίες τους (τίτλους, επιλογές και ημερομηνίες) και αν έχετε ψηφίσει. Δεν μπορεί ποτέ να αναζητήσει τι ψήφισε κάποιος.",
         "**Τι κάνει το Claude όταν του το ζητήσετε:** ψηφίζει για εσάς σε ανοιχτή ψηφοφορία και δημιουργεί ψηφοφορία σε κοινότητα που διαχειρίζεστε. Μια ψηφοφορία που δημιουργείται έτσι ξεκινά στο μέλλον, ώστε να μπορείτε ακόμη να την ελέγξετε και να την αλλάξετε στον ιστότοπο.",

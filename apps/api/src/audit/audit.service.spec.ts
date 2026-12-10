@@ -6,7 +6,7 @@ jest.mock('../../generated/prisma/client', () => ({
 
 function setup() {
   const prisma = {
-    auditLog: { create: jest.fn(), findMany: jest.fn() },
+    auditLog: { create: jest.fn(), findMany: jest.fn(), count: jest.fn() },
     user: { findMany: jest.fn().mockResolvedValue([]) },
   };
   return { prisma, service: new AuditService(prisma as never) };
@@ -43,6 +43,18 @@ describe('AuditService', () => {
     await expect(
       service.record({ communityId: 'c1', actorId: 'u1', action: 'member.approved' }),
     ).resolves.toBeUndefined();
+  });
+
+  it('counts one thing one person did since a moment', async () => {
+    const { prisma, service } = setup();
+    prisma.auditLog.count.mockResolvedValue(3);
+    const since = new Date('2026-12-10T10:00:00Z');
+
+    await expect(service.countSince('u1', 'ballot.drafted', since)).resolves.toBe(3);
+
+    expect(prisma.auditLog.count).toHaveBeenCalledWith({
+      where: { actorId: 'u1', action: 'ballot.drafted', createdAt: { gte: since } },
+    });
   });
 
   it('lists newest first with the actor name, and keeps deleted accounts', async () => {

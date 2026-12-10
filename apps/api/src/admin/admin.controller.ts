@@ -1,5 +1,10 @@
-import type { ElectionRecord, Sendable } from '@community-vote/shared';
+import type {
+  BallotDraft,
+  ElectionRecord,
+  Sendable,
+} from '@community-vote/shared';
 import { AdminService } from './admin.service';
+import { BallotDraftService } from './ballot-draft.service';
 import {
   Controller,
   Post,
@@ -11,6 +16,7 @@ import {
   Param,
 } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
+import { BallotDraftDto } from './dto/ballot-draft';
 import { AddElectionDto } from './dto/election-create';
 import { UpdateUserStatus } from './dto/user-status';
 import { InviteMembersDto } from './dto/invite-members';
@@ -27,6 +33,7 @@ export class AdminController {
   constructor(
     private readonly adminService: AdminService,
     private readonly audit: AuditService,
+    private readonly ballotDraft: BallotDraftService,
   ) {}
 
   @Post('communities/:communityId/elections')
@@ -41,6 +48,16 @@ export class AdminController {
       adminId,
     );
     return { message: 'Election added successfully', election };
+  }
+
+  /** Turns a description into questions and answers. Creates nothing. */
+  @Post('communities/:communityId/elections/draft')
+  async draftBallot(
+    @Param('communityId') communityId: string,
+    @Body() dto: BallotDraftDto,
+    @CurrentUser('id') adminId: string,
+  ): Promise<BallotDraft> {
+    return this.ballotDraft.draft(dto.description, communityId, adminId);
   }
 
   @Put('communities/:communityId/election/:id')

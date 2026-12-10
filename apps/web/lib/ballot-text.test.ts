@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ballotToText, parseBallotText } from "./ballot-text";
+import { ballotToText, draftToText, parseBallotText } from "./ballot-text";
 
 const words = { yes: "Yes", no: "No" };
 const parse = (text: string) => parseBallotText(text, words);
@@ -132,5 +132,39 @@ describe("ballotToText", () => {
     const text = ballotToText(questions, words);
     expect(text).toBe("Should we paint?\n\nWhich colour?\nWhite\nGrey");
     expect(shape(text)).toEqual(questions.map((q) => [q.title, q.options]));
+  });
+});
+
+describe("numbered answers", () => {
+  it("drops 1, 2, 3 but keeps dates that start with a number", () => {
+    expect(shape("Which company?\n1. Clean Co\n2. Shine Plus")).toEqual([
+      ["Which company?", ["Clean Co", "Shine Plus"]],
+    ]);
+    expect(shape("Kada je sastanak?\n15. januar\n22. januar")).toEqual([
+      ["Kada je sastanak?", ["15. januar", "22. januar"]],
+    ]);
+  });
+});
+
+describe("draftToText", () => {
+  const read = (questions: Parameters<typeof draftToText>[0]) =>
+    shape(draftToText(questions, words));
+
+  it("is read back as the same questions and answers", () => {
+    const questions = [
+      { title: "Install cameras?", answers: ["Yes", "No"] },
+      { title: "Which company?", answers: ["Clean Co, 80 €", "Shine Plus"] },
+      { title: "Kada je sastanak?", answers: ["15. januar", "22. januar"] },
+      { title: "Να μπουν κάμερες;", answers: ["Ναι", "Όχι"] },
+    ];
+    expect(read(questions)).toEqual(
+      questions.map((q) => [q.title, q.answers]),
+    );
+  });
+
+  it("keeps line breaks and question marks from splitting a question", () => {
+    expect(
+      read([{ title: "Which\n\ncolour?", answers: ["White?", "Dark\ngrey"] }]),
+    ).toEqual([["Which colour?", ["White", "Dark grey"]]]);
   });
 });

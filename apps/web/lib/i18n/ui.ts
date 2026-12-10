@@ -323,6 +323,18 @@ export type UiMessages = {
   yesNoQuick: string;
   writeModeTab: string;
   fieldsModeTab: string;
+  aiLabel: string;
+  aiHint: string;
+  aiPlaceholder: string;
+  aiWrite: string;
+  aiWriting: string;
+  aiPrivacy: string;
+  aiDone: string;
+  aiUndo: string;
+  aiNothing: string;
+  aiLimit: string;
+  aiTooLong: string;
+  aiFailed: string;
   ballotTextLabel: string;
   ballotTextHint: string;
   ballotTextPlaceholder: string;
@@ -845,6 +857,18 @@ export const uiEn: UiMessages = {
   yesNoQuick: "Just Yes / No",
   writeModeTab: "Write it out",
   fieldsModeTab: "Field by field",
+  aiLabel: "Describe the vote",
+  aiHint: "Say what people should decide, in your own words. AI writes the questions and answers below, and you change what you like.",
+  aiPlaceholder: "We want cameras at the entrance, and to pick a cleaning company: Clean Co, Shine Plus or Caretaker Mike. One week to vote.",
+  aiWrite: "Write the ballot",
+  aiWriting: "Writing…",
+  aiPrivacy: "Your description is sent to Claude, the AI made by Anthropic. Leave out people's private details.",
+  aiDone: "The ballot is below. Check the questions, the answers and how long voting stays open.",
+  aiUndo: "Put back what I had",
+  aiNothing: "There was nothing to vote on in that. Say what people should decide.",
+  aiLimit: "You have used all of today's AI drafts. Try again tomorrow, or write the ballot below.",
+  aiTooLong: "That is too long. Keep it under 4,000 characters.",
+  aiFailed: "AI can't write the ballot right now. Try again in a few minutes, or write it below.",
   ballotTextLabel: "What are members voting on?",
   ballotTextHint: "Write the question on the first line and each answer on its own line below it. Leave an empty line before the next question. A question with no answers gets Yes / No.",
   ballotTextPlaceholder: "Should we install cameras at the entrance?\n\nWhich company should clean the building?\nClean Co\nShine Plus\nCaretaker Mike",
@@ -1367,6 +1391,18 @@ export const uiEl: UiMessages = {
   yesNoQuick: "Απλά Ναι / Όχι",
   writeModeTab: "Γράψτε το",
   fieldsModeTab: "Ανά πεδίο",
+  aiLabel: "Περιγράψτε την ψηφοφορία",
+  aiHint: "Πείτε με δικά σας λόγια τι πρέπει να αποφασιστεί. Η τεχνητή νοημοσύνη γράφει από κάτω τις ερωτήσεις και τις απαντήσεις, και αλλάζετε ό,τι θέλετε.",
+  aiPlaceholder: "Θέλουμε κάμερες στην είσοδο και να διαλέξουμε εταιρεία καθαρισμού: Καθαρό Σπίτι, Λάμψη Plus ή Κύριος Νίκος. Μία εβδομάδα για ψήφο.",
+  aiWrite: "Γράψε το ψηφοδέλτιο",
+  aiWriting: "Γράφεται…",
+  aiPrivacy: "Η περιγραφή σας στέλνεται στο Claude, την τεχνητή νοημοσύνη της Anthropic. Μη γράφετε προσωπικά στοιχεία άλλων.",
+  aiDone: "Το ψηφοδέλτιο είναι από κάτω. Ελέγξτε τις ερωτήσεις, τις απαντήσεις και πόσο μένει ανοιχτή η ψηφοφορία.",
+  aiUndo: "Επαναφορά του κειμένου μου",
+  aiNothing: "Δεν βρέθηκε κάτι για ψηφοφορία. Πείτε τι πρέπει να αποφασιστεί.",
+  aiLimit: "Χρησιμοποιήσατε όλα τα σημερινά προσχέδια τεχνητής νοημοσύνης. Δοκιμάστε ξανά αύριο ή γράψτε το ψηφοδέλτιο από κάτω.",
+  aiTooLong: "Το κείμενο είναι πολύ μεγάλο. Κρατήστε το κάτω από 4.000 χαρακτήρες.",
+  aiFailed: "Η τεχνητή νοημοσύνη δεν μπορεί να γράψει το ψηφοδέλτιο αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγα λεπτά ή γράψτε το από κάτω.",
   ballotTextLabel: "Για τι ψηφίζουν τα μέλη;",
   ballotTextHint: "Γράψτε την ερώτηση στην πρώτη γραμμή και κάθε απάντηση σε δική της γραμμή από κάτω. Αφήστε μια κενή γραμμή πριν από την επόμενη ερώτηση. Ερώτηση χωρίς απαντήσεις παίρνει Ναι / Όχι.",
   ballotTextPlaceholder: "Να εγκαταστήσουμε κάμερες στην είσοδο;\n\nΠοια εταιρεία να καθαρίζει την πολυκατοικία;\nΚαθαρό Σπίτι\nΛάμψη Plus\nΚύριος Νίκος",

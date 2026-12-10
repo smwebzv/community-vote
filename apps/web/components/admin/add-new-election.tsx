@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
+import type { BallotDraft } from "@community-vote/shared";
 import { ChevronDown, Plus } from "lucide-react";
 import {
   addElection,
@@ -23,6 +24,7 @@ import {
   TEXT_ACTION,
   segment,
 } from "@/components/admin/panel";
+import { BallotAiBox } from "@/components/admin/ballot-ai-box";
 import { BallotTextEditor } from "@/components/admin/ballot-text-editor";
 import {
   BallotModeSwitch,
@@ -37,7 +39,11 @@ import { OptionEditor, QuestionCard } from "@/components/admin/ballot-fields";
 import { PlanLimitModal } from "@/components/admin/plan-limit-modal";
 import { useI18n } from "@/components/i18n/language-provider";
 import { fill } from "@/lib/i18n/ui";
-import { ballotToText, parseBallotText } from "@/lib/ballot-text";
+import {
+  ballotToText,
+  draftToText,
+  parseBallotText,
+} from "@/lib/ballot-text";
 
 type CandidateRow = {
   id: string;
@@ -117,6 +123,12 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
   // most people). "fields": one input per answer, with option details.
   const [mode, setMode] = useState<BallotMode>("text");
   const [ballotText, setBallotText] = useState("");
+  // While AI writes, the ballot is locked. `replaced` is what it wrote over.
+  const [drafting, setDrafting] = useState(false);
+  const [replaced, setReplaced] = useState<{
+    text: string;
+    duration: number;
+  } | null>(null);
   const [keptDetails, setKeptDetails] = useState<DetailsByName>(
     () => new Map(),
   );
@@ -150,6 +162,7 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
       setDescription("");
       setMode("text");
       setBallotText("");
+      setReplaced(null);
       setKeptDetails(new Map());
       setExpandedId(a.id);
       onSuccess?.();
@@ -252,6 +265,12 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
     setMode("text");
   };
 
+  const applyDraft = (draft: BallotDraft) => {
+    setReplaced(ballotText.trim() ? { text: ballotText, duration } : null);
+    setBallotText(draftToText(draft.questions, words));
+    if (draft.days) setDuration(draft.days * DAY);
+  };
+
   const useYesNo = () => {
     const yes = emptyRow();
     const no = emptyRow();
@@ -280,20 +299,36 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
       <div className="min-w-0 space-y-6 px-5 py-5 sm:px-6">
         <BallotModeSwitch
           mode={mode}
+          disabled={drafting}
           onText={switchToText}
           onFields={switchToFields}
         />
 
         {isText ? (
-          <>
+          <fieldset disabled={drafting} className="min-w-0 space-y-6">
             <input type="hidden" name="title" value={electionTitle} readOnly />
+            <BallotAiBox
+              communityId={communityId}
+              pending={drafting}
+              onPending={setDrafting}
+              onDraft={applyDraft}
+              onUndo={
+                replaced
+                  ? () => {
+                      setBallotText(replaced.text);
+                      setDuration(replaced.duration);
+                      setReplaced(null);
+                    }
+                  : undefined
+              }
+            />
             <BallotTextEditor
               value={ballotText}
               onChange={setBallotText}
               parsed={parsed}
               error={state.errors?.title?.[0]}
             />
-          </>
+          </fieldset>
         ) : (
           <section className="space-y-3">
             {/* Every question is the same card, in order, before any setting. */}
@@ -579,7 +614,7 @@ export default function AddNewElection({ communityId, onSuccess }: Props) {
         <Button
           className="w-full cursor-pointer"
           type="submit"
-          disabled={isPending}
+          disabled={isPending || drafting}
         >
           {isPending ? ui.saving : ui.saveElection}
         </Button>

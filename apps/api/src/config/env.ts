@@ -37,6 +37,9 @@ export const envSchema = z.object({
   // Billing is optional: while the secrets are empty the webhook answers 503.
   PADDLE_ENV: optional,
 
+  // AI drafts in the new-vote form; without it the form says unavailable.
+  ANTHROPIC_API_KEY: optional,
+
   // Error reporting is optional too.
   SENTRY_DSN: optional,
 });

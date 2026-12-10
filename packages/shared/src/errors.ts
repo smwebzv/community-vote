@@ -14,7 +14,8 @@ export type ApiErrorCode =
   | "PLAN_LIMIT_ELECTIONS"
   | "PLAN_LIMIT_RUNNING_VOTE"
   | "ACCOUNT_DELETE_SUBSCRIPTION"
-  | "ACCOUNT_DELETE_SOLE_ADMIN";
+  | "ACCOUNT_DELETE_SOLE_ADMIN"
+  | "AI_DRAFT_LIMIT";
 
 /** An error the API raises with a code: what it sends as the body. */
 export type AppError = {

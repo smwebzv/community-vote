@@ -23,6 +23,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.build.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@modelcontextprotocol/server": "^2.5.0",
     "@nestjs-modules/mailer": "^2.3.10",
     "@nestjs/common": "^11.2.12",

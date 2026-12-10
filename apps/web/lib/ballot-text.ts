@@ -83,7 +83,10 @@ export function parseBallotText(text: string, words: YesNo): ParsedBallot {
     const n = questions.length + 1;
 
     let answers = rest.map(stripBullet).filter(Boolean);
-    if (answers.length >= 2 && answers.every((a) => NUMBER.test(a))) {
+    // Counting 1, 2, 3: numbering. "15. januar" and "22. januar" are dates.
+    const counts = (a: string, i: number) =>
+      NUMBER.test(a) && parseInt(a.replace("(", ""), 10) === i + 1;
+    if (answers.length >= 2 && answers.every(counts)) {
       answers = answers.map(stripNumber).filter(Boolean);
     }
     // "White, grey, beige" on one line.
@@ -140,4 +143,24 @@ export function ballotToText(
       [q.title.trim(), ...(isYesNo(q.options) ? [] : q.options)].join("\n"),
     )
     .join("\n\n");
+}
+
+/**
+ * A ballot written by AI as text that the parser above reads back unchanged:
+ * every question and answer on one line, and no answer that ends like a
+ * question, which would start a new one.
+ */
+export function draftToText(
+  questions: { title: string; answers: string[] }[],
+  words: YesNo,
+): string {
+  return ballotToText(
+    questions.map(({ title, answers }) => ({
+      title: tidy(title),
+      options: answers
+        .map((answer) => tidy(answer).replace(/[?;;؟？\s]+$/u, ""))
+        .filter(Boolean),
+    })),
+    words,
+  );
 }
