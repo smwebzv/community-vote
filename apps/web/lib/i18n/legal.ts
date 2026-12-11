@@ -68,7 +68,7 @@ export const privacyEn: LegalDoc = {
     },
     {
       title: "Setting up a vote with AI (optional)",
-      lead: "Admins can create a vote by chatting with AI. The AI is Claude, made by Anthropic. Nothing is sent until you send a message, and you can always use the form instead.",
+      lead: "Admins can create a vote by chatting with CommunityVoteAI, our AI helper. It runs on Claude, made by Anthropic. Nothing is sent until you send a message, and you can always use the form instead.",
       list: [
         "**What is sent:** only that conversation: what you write or tap, and the ballot written so far. Not your name or email address, and nothing about your community, its members or its votes. Please leave other people's private details out of it.",
         "**What happens to it:** Anthropic processes it to write the answer. We don't store the conversation; we only record that you sent a message to AI and when, to keep a daily limit. Nothing is created until you press the button that creates the vote.",
@@ -172,7 +172,7 @@ export const privacyEl: LegalDoc = {
     },
     {
       title: "Δημιουργία ψηφοφορίας με τεχνητή νοημοσύνη (προαιρετικά)",
-      lead: "Οι διαχειριστές μπορούν να δημιουργήσουν ψηφοφορία μιλώντας με την τεχνητή νοημοσύνη (AI). Είναι το Claude της Anthropic. Τίποτα δεν στέλνεται πριν στείλετε μήνυμα, και μπορείτε πάντα να χρησιμοποιήσετε τη φόρμα.",
+      lead: "Οι διαχειριστές μπορούν να δημιουργήσουν ψηφοφορία μιλώντας με το CommunityVoteAI, τον βοηθό μας με τεχνητή νοημοσύνη (AI). Λειτουργεί με το Claude της Anthropic. Τίποτα δεν στέλνεται πριν στείλετε μήνυμα, και μπορείτε πάντα να χρησιμοποιήσετε τη φόρμα.",
       list: [
         "**Τι στέλνεται:** μόνο αυτή η συνομιλία: ό,τι γράφετε ή επιλέγετε και το ψηφοδέλτιο που έχει γραφτεί ως τώρα. Όχι το όνομα ή το email σας, και τίποτα για την κοινότητά σας, τα μέλη ή τις ψηφοφορίες της. Μη γράφετε σε αυτήν προσωπικά στοιχεία άλλων.",
         "**Τι γίνεται με αυτήν:** η Anthropic την επεξεργάζεται για να γράψει την απάντηση. Εμείς δεν αποθηκεύουμε τη συνομιλία· καταγράφουμε μόνο ότι στείλατε μήνυμα στην τεχνητή νοημοσύνη και πότε, για το ημερήσιο όριο. Τίποτα δεν δημιουργείται μέχρι να πατήσετε το κουμπί που δημιουργεί την ψηφοφορία.",

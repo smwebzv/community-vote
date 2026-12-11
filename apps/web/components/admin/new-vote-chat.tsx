@@ -238,7 +238,7 @@ function AiMessage({ children }: { children: ReactNode }) {
         <Sparkles className="h-4 w-4" />
       </span>
       <p className="min-w-0 whitespace-pre-line break-words pt-1 text-base leading-relaxed text-ink">
-        <span className="sr-only">AI: </span>
+        <span className="sr-only">CommunityVoteAI: </span>
         {children}
       </p>
     </div>
