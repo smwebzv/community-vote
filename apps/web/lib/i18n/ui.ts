@@ -342,6 +342,15 @@ export type UiMessages = {
   aiLimit: string;
   aiTooLong: string;
   aiFailed: string;
+  helpOpen: string;
+  helpTitle: string;
+  helpHello: string;
+  helpMessage: string;
+  helpEmpty: string;
+  helpSend: string;
+  helpSending: string;
+  helpSent: string;
+  helpFailed: string;
   ballotTextLabel: string;
   ballotTextHint: string;
   ballotTextPlaceholder: string;
@@ -883,6 +892,15 @@ export const uiEn: UiMessages = {
   aiLimit: "You have used all of today's messages to CommunityVoteAI. Try again tomorrow, or use the form instead.",
   aiTooLong: "That is too long. Keep it under 4,000 characters.",
   aiFailed: "CommunityVoteAI isn't answering right now. Send it again in a moment, or use the form instead.",
+  helpOpen: "Help",
+  helpTitle: "Something not working?",
+  helpHello: "Tell us what went wrong and leave your email. We'll reply there.",
+  helpMessage: "What's the problem?",
+  helpEmpty: "Write what went wrong.",
+  helpSend: "Send",
+  helpSending: "Sending…",
+  helpSent: "Thank you, we've noted the problem. We'll reply to {email}.",
+  helpFailed: "Your message wasn't sent. Try again in a moment, or write to {email}.",
   ballotTextLabel: "What are members voting on?",
   ballotTextHint: "Write the question on the first line and each answer on its own line below it. Leave an empty line before the next question. A question with no answers gets Yes / No.",
   ballotTextPlaceholder: "Should we install cameras at the entrance?\n\nWhich company should clean the building?\nClean Co\nShine Plus\nCaretaker Mike",
@@ -1424,6 +1442,15 @@ export const uiEl: UiMessages = {
   aiLimit: "Χρησιμοποιήσατε όλα τα σημερινά μηνύματα προς το CommunityVoteAI. Δοκιμάστε ξανά αύριο ή συνεχίστε με τη φόρμα.",
   aiTooLong: "Το κείμενο είναι πολύ μεγάλο. Κρατήστε το κάτω από 4.000 χαρακτήρες.",
   aiFailed: "Το CommunityVoteAI δεν απαντά αυτή τη στιγμή. Στείλτε το ξανά σε λίγο ή συνεχίστε με τη φόρμα.",
+  helpOpen: "Βοήθεια",
+  helpTitle: "Κάτι δεν λειτουργεί;",
+  helpHello: "Γράψτε μας τι συνέβη και αφήστε το email σας. Θα σας απαντήσουμε εκεί.",
+  helpMessage: "Ποιο είναι το πρόβλημα;",
+  helpEmpty: "Γράψτε τι συνέβη.",
+  helpSend: "Αποστολή",
+  helpSending: "Αποστολή…",
+  helpSent: "Ευχαριστούμε, σημειώσαμε το πρόβλημα. Θα σας απαντήσουμε στο {email}.",
+  helpFailed: "Το μήνυμα δεν στάλθηκε. Δοκιμάστε ξανά σε λίγο ή γράψτε στο {email}.",
   ballotTextLabel: "Για τι ψηφίζουν τα μέλη;",
   ballotTextHint: "Γράψτε την ερώτηση στην πρώτη γραμμή και κάθε απάντηση σε δική της γραμμή από κάτω. Αφήστε μια κενή γραμμή πριν από την επόμενη ερώτηση. Ερώτηση χωρίς απαντήσεις παίρνει Ναι / Όχι.",
   ballotTextPlaceholder: "Να εγκαταστήσουμε κάμερες στην είσοδο;\n\nΠοια εταιρεία να καθαρίζει την πολυκατοικία;\nΚαθαρό Σπίτι\nΛάμψη Plus\nΚύριος Νίκος",

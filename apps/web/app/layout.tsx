@@ -9,6 +9,7 @@ import {
 } from "next/font/google";
 import { Analytics } from "@/components/analytics/analytics";
 import { CookieConsent } from "@/components/analytics/cookie-consent";
+import { HelpBox } from "@/components/help-box";
 import { LanguageProvider } from "@/components/i18n/language-provider";
 import { getRequestLocale } from "@/lib/i18n/locale";
 import { publicIndex } from "@/lib/seo";
@@ -100,6 +101,7 @@ export default async function RootLayout({
       <body className="font-sans antialiased">
         <LanguageProvider locale={locale}>
           {children}
+          <HelpBox />
           <Analytics />
           <CookieConsent />
         </LanguageProvider>

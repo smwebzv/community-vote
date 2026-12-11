@@ -183,6 +183,41 @@ describe('MailService member notifications', () => {
     });
   });
 
+  describe('sendSupportMessage', () => {
+    const help = { email: 'ana@x.com', message: 'Link <b>broken</b>\nsince Friday' };
+
+    it('emails the support inbox, and a reply goes to the visitor', async () => {
+      delete process.env.ADMIN_NOTIFY_EMAIL;
+      await service.sendSupportMessage(help);
+
+      const mail = mailer.sendMail.mock.calls[0][0];
+      expect(mail.to).toBe('support@communityvote.app');
+      expect(mail.replyTo).toBe('ana@x.com');
+      expect(mail.subject).toBe('Help message from ana@x.com');
+      expect(mail.html).toContain('Link &lt;b&gt;broken&lt;/b&gt;\nsince Friday');
+    });
+
+    it('hands Resend the visitor as the reply address, over MAIL_REPLY_TO', async () => {
+      process.env.RESEND_API_KEY = 're_test';
+      process.env.MAIL_REPLY_TO = 'us@x.com';
+      const fetchMock = jest
+        .spyOn(global, 'fetch')
+        .mockResolvedValue(new Response('{}'));
+
+      await service.sendSupportMessage(help);
+
+      const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+      expect(body.reply_to).toBe('ana@x.com');
+      fetchMock.mockRestore();
+      delete process.env.MAIL_REPLY_TO;
+    });
+
+    it('throws when the mail did not leave, so nobody is told it arrived', async () => {
+      mailer.sendMail.mockRejectedValue(new Error('smtp down'));
+      await expect(service.sendSupportMessage(help)).rejects.toThrow();
+    });
+  });
+
   it('sends a confirm-email check-in with the support address', async () => {
     prisma.user.findFirst.mockResolvedValue({ locale: 'el' });
     await service.sendConfirmReminderEmail({

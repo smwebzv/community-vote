@@ -17,6 +17,7 @@ import {
   newUserEmail,
   passwordResetEmail,
   pendingMemberEmail,
+  supportMessageEmail,
   voteInviteEmail,
   voteReminderEmail,
   voteResultsEmail,
@@ -78,6 +79,8 @@ export class MailService {
     subject: string;
     html: string;
     text?: string;
+    /** Where "Reply" goes, instead of MAIL_REPLY_TO. */
+    replyTo?: string;
   }) {
     if (process.env.RESEND_API_KEY) {
       await this.sendWithResend(options);
@@ -91,8 +94,9 @@ export class MailService {
     subject: string;
     html: string;
     text?: string;
+    replyTo?: string;
   }) {
-    const replyTo = process.env.MAIL_REPLY_TO?.trim();
+    const replyTo = options.replyTo ?? process.env.MAIL_REPLY_TO?.trim();
 
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -283,6 +287,19 @@ export class MailService {
     });
 
     await this.sendEmail({ to, ...mail });
+  }
+
+  /** A visitor's message from the Help box; "Reply" answers them. Throws on failure. */
+  async sendSupportMessage(params: { email: string; message: string }) {
+    if (!this.configured) {
+      throw new ServiceUnavailableException('Email is not configured');
+    }
+
+    await this.sendEmail({
+      to: this.supportInbox,
+      replyTo: params.email,
+      ...supportMessageEmail(params),
+    });
   }
 
   /** Tells support about a new sign-up. Never throws. */

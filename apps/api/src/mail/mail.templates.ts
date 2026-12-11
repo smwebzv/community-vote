@@ -287,6 +287,28 @@ export function emailConfirmedEmail(params: SupportUserInfo) {
   };
 }
 
+export function supportMessageEmail(params: { email: string; message: string }) {
+  const message = params.message.trim();
+  const html = layout({
+    preheader: message.slice(0, 140),
+    eyebrow: 'Help message',
+    title: 'Someone needs help',
+    body: `
+      <div style="margin:0 0 20px;color:${INK};white-space:pre-wrap;word-break:break-word">${escapeHtml(message)}</div>
+      ${detailsTable([
+        ['Email', params.email],
+        ['When', whenStamp()],
+      ])}`,
+    footer: 'Sent from the Help box on the site. Reply to this email to answer them.',
+  });
+
+  return {
+    subject: `Help message from ${params.email}`,
+    html,
+    text: `${message}\n\nFrom: ${params.email}`,
+  };
+}
+
 // ------------------------------------------------------------ vote invite ---
 
 const formatDeadline = (date: Date, locale?: string | null) =>

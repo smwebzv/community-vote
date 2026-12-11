@@ -21,6 +21,7 @@ import { MailModule } from './mail/mail.module';
 import { VoteInvitesModule } from './vote-invites/vote-invites.module';
 import { BillingModule } from './billing/billing.module';
 import { McpModule } from './mcp/mcp.module';
+import { SupportController } from './support/support.controller';
 
 @Module({
   imports: [
@@ -45,7 +46,7 @@ import { McpModule } from './mcp/mcp.module';
     BillingModule,
     McpModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, SupportController],
   providers: [
     SupabaseAuthGuard,
     RolesGuard,

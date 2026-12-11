@@ -32,6 +32,7 @@ export const privacyEn: LegalDoc = {
         "**Votes:** that you voted in an election and when. Your chosen option is stored so your vote can be counted once, but the app never shows it to anyone: not to other members, not to community admins, and not in any export.",
         "**Billing (admins who pay):** for a subscription, the plan, billing interval and subscription status; for a single vote paid once, the Paddle payment reference, how many voters it covers and which vote it was used for. Payments are handled by Paddle; we never receive or store your card details.",
         "**Emails we send:** confirmation, invitations, voting links, and notices about approvals. We keep what is needed to send and troubleshoot them.",
+        "**Messages to support:** what you write in the Help box and the email address you leave there. They are emailed to us so we can look into it and reply.",
       ],
     },
     {
@@ -136,6 +137,7 @@ export const privacyEl: LegalDoc = {
         "**Ψήφοι:** ότι ψηφίσατε σε μια ψηφοφορία και πότε. Η επιλογή σας αποθηκεύεται ώστε η ψήφος να μετρήσει μία φορά, αλλά η εφαρμογή δεν την δείχνει σε κανέναν: ούτε σε άλλα μέλη, ούτε σε διαχειριστές, ούτε σε εξαγωγή.",
         "**Χρέωση (διαχειριστές που πληρώνουν):** για συνδρομή, το πλάνο, η περίοδος χρέωσης και η κατάσταση συνδρομής· για μεμονωμένη ψηφοφορία που πληρώθηκε μία φορά, ο κωδικός πληρωμής του Paddle, πόσους ψηφοφόρους καλύπτει και για ποια ψηφοφορία χρησιμοποιήθηκε. Οι πληρωμές γίνονται μέσω Paddle· δεν λαμβάνουμε ούτε αποθηκεύουμε στοιχεία κάρτας.",
         "**Email που στέλνουμε:** επιβεβαίωση, προσκλήσεις, σύνδεσμοι ψηφοφορίας και ειδοποιήσεις έγκρισης. Κρατάμε ό,τι χρειάζεται για αποστολή και επίλυση προβλημάτων.",
+        "**Μηνύματα προς την υποστήριξη:** ό,τι γράφετε στο πλαίσιο «Βοήθεια» και το email που αφήνετε εκεί. Μας έρχονται με email, για να δούμε το πρόβλημα και να σας απαντήσουμε.",
       ],
     },
     {
