@@ -11,6 +11,10 @@ The commit history and the server configuration are left out.
 - **Communities:** an admin creates one, people ask to join, the admin approves them.
 - **Votes:** one or more questions, a scheduled start and end. Each member gets a
   personal voting link by email.
+- **CommunityVoteAI:** an admin describes the vote in a chat and AI writes the
+  ballot. It runs on Claude and sees only that chat, never the members or their
+  votes. Nothing is created until the admin presses the button
+  ([how it works](apps/api/src/admin/vote-chat.service.ts)).
 - **Secret ballot by design:** a receipt records *that* a member voted, the
   ballot records *what* was chosen, and nothing joins the two
   ([ADR 0001](apps/api/docs/adr/0001-secret-ballot.md)).
